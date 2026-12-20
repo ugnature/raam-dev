@@ -1875,11 +1875,12 @@
     function mk(name, cat, status, wave, ver, targets, cap, stds, desc, opts) {
       var o = opts || {};
       var isFFI = !!o.ffi;
-      var sSpec = status === "core" ? 40 : status === "dev" ? 32 : status === "spec" ? 24 : 12;
-      var sTgt  = status === "core" ? 30 : status === "dev" ? Math.min(28, targets.length * 6 + 4) : status === "spec" ? Math.min(22, targets.length * 5) : Math.min(16, targets.length * 4);
-      var sSec  = status === "core" ? 38 : status === "dev" ? (isFFI ? 18 : 30) : status === "spec" ? (isFFI ? 14 : 24) : (isFFI ? 10 : 16);
-      var sKat  = status === "core" ? 28 : status === "dev" ? 18 : status === "spec" ? 10 : 4;
-      var sDoc  = status === "core" ? 18 : status === "dev" ? 12 : status === "spec" ? 8 : 4;
+      // Honest Stage 1 Readiness Scoring (Zero inflated numbers; pending CI/KAT = 0)
+      var sSpec = status === "core" ? 30 : status === "dev" ? 20 : status === "spec" ? 15 : 5;
+      var sTgt  = status === "core" ? 25 : status === "dev" ? Math.min(20, targets.length * 5) : status === "spec" ? Math.min(12, targets.length * 3) : Math.min(8, targets.length * 2);
+      var sSec  = status === "core" ? 20 : status === "dev" ? (isFFI ? 8 : 16) : status === "spec" ? (isFFI ? 4 : 10) : 0;
+      var sKat  = 0; // Pending Stage 2 CI conformance & fuzzing suite
+      var sDoc  = status === "core" ? 10 : status === "dev" ? 6 : 2;
       var pts   = sSpec + sTgt + sSec + sKat + sDoc;
       return {
         name: name,
@@ -1899,11 +1900,11 @@
         minRamc: o.minRamc || "0.9.5-dev",
         pts: pts,
         breakdown: [
-          { label: "API Spec & Architecture", score: sSpec, max: 40, note: status === "core" ? "Frozen contract bundled with ramc" : status === "dev" ? "Active implementation contract" : status === "spec" ? "Draft specification open for review" : "Roadmap scope defined" },
-          { label: "Target Portability", score: sTgt, max: 30, note: "Supported targets: " + targets.join(", ") },
-          { label: "Capability & Safety Design", score: sSec, max: 40, note: isFFI ? "FFI escape hatch — wraps external ABI" : "Pure native design · cap: " + cap },
-          { label: "Conformance & KAT Suite", score: sKat, max: 30, note: "Vectors: " + stds.join(", ") },
-          { label: "Documentation & Examples", score: sDoc, max: 20, note: status === "core" ? "Offline reference & doc-tests" : "Example sketch available" }
+          { label: "API Spec & Architecture", score: sSpec, max: 40, note: status === "core" ? "Core contract bundled with ramc" : status === "dev" ? "Active Stage 1 implementation" : status === "spec" ? "Draft specification defined" : "Planned for future batch" },
+          { label: "Target Portability", score: sTgt, max: 30, note: "Declared targets: " + targets.join(", ") },
+          { label: "Capability & Safety Design", score: sSec, max: 40, note: isFFI ? "FFI escape hatch — external ABI review pending" : "Pure native design · cap: " + cap },
+          { label: "Conformance & KAT Suite", score: sKat, max: 30, note: "Pending Stage 2 CI & continuous fuzzing (" + stds.join(", ") + ")" },
+          { label: "Documentation & Examples", score: sDoc, max: 20, note: status === "core" ? "Preview docs; full ramdoc pending" : "Preview sketch only" }
         ]
       };
     }
@@ -3326,6 +3327,15 @@
           pushRoute(buildHash(), true);
           renderDetail(pkg);
           safeScrollTo(0);
+        });
+      }
+
+      var tabBtns = $main.querySelectorAll("[data-tab]");
+      for (i = 0; i < tabBtns.length; i++) {
+        tabBtns[i].addEventListener("click", function () {
+          state.detailTab = this.getAttribute("data-tab");
+          pushRoute(buildHash(), true);
+          renderDetail(pkg);
         });
       }
 
