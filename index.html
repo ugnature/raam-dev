@@ -11,7 +11,7 @@
        DESIGN TOKENS — Pure White Optical Clarity + ~2% Subtle Kesariya Accent
        Generous whitespace, flat typography, zero pill-soup clutter.
        ========================================================================= */
-    :root {a
+    :root {
       --bg: #ffffff;
       --bg-soft: #f5f5f7;
       --bg-subtle: #fafafa;
@@ -1648,7 +1648,23 @@
       }
       .nav-btn { padding: 6px 10px; font-size: 13px; }
       .nav-btn.active::after { bottom: -4px; left: 10px; right: 10px; }
-      .detail-main, .detail-head, .info-card, .code-box { max-width: 100%; }
+      .detail-grid,
+      .detail-grid > *,
+      .row-grid > *,
+      .detail-main,
+      .detail-head,
+      .detail-rail,
+      .status-callout,
+      .info-card,
+      .code-box {
+        min-width: 0;
+        max-width: 100%;
+      }
+      .detail-main, .detail-main p, .detail-main li, .api-sig, .api-desc, .check-row {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+      .code-box { width: 100%; }
       .code-box pre { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
       .capsule-group { max-width: 100%; flex-wrap: wrap; }
       .capsule-vals { flex-wrap: wrap; }
@@ -1658,18 +1674,37 @@
       .curated-card { padding: 18px; }
       .row-grid { grid-template-columns: 1fr; gap: 16px; }
       .metrics-3 { grid-template-columns: repeat(3, auto); justify-content: start; gap: 28px; }
-      .detail-wrap { padding: 20px 0 56px; }
+      .detail-wrap { padding: 20px 0 56px; overflow-x: hidden; }
       .detail-title { font-size: 24px; word-break: break-word; }
-      .detail-tabs { gap: 2px; margin-bottom: 24px; }
+      .detail-tabs { gap: 2px; margin-bottom: 24px; max-width: 100%; }
       .tab-btn { padding: 10px 10px; font-size: 13px; }
       .header-like-btn { margin-left: 0; }
-      .clean-table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .clean-table { display: block; width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
       .search-kbd { display: none; }
       .search-input { padding-right: 46px; }
       .search-clear { right: 14px; }
       .sec-head { flex-direction: column; align-items: flex-start; gap: 8px; }
       .scores-hero { flex-direction: column; align-items: flex-start; }
-      .footer-inner { flex-direction: column; align-items: flex-start; gap: 10px; }
+      .site-footer { padding: 24px 0 28px; }
+      .footer-inner {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 16px;
+      }
+      .footer-links {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px 20px;
+        width: 100%;
+        padding-top: 12px;
+        border-top: 1px solid var(--border);
+      }
+      .footer-links button, .footer-links a {
+        padding: 4px 2px;
+        font-size: 13px;
+      }
     }
   </style>
 </head>
