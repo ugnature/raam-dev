@@ -1,1 +1,3697 @@
-Devlopment
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>dev.raam — Raam Package Registry</title>
+  <meta name="description" content="Official package registry and native library catalog for the Raam programming language. Pure-white clarity, transparent readiness scores, capabilities, dependencies, and offline bundles." />
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS — Pure White Optical Clarity + ~2% Subtle Kesariya Accent
+       Generous whitespace, flat typography, zero pill-soup clutter.
+       ========================================================================= */
+    :root {
+      --bg: #ffffff;
+      --bg-soft: #f5f5f7;
+      --bg-subtle: #fafafa;
+      --surface: #ffffff;
+      --header-bg: rgba(255, 255, 255, 0.9);
+      --border: #eaecef;
+      --border-strong: #d5d9e0;
+      --text: #111827;
+      --text-2: #4b5563;
+      --text-3: #6b7280;
+      --text-4: #9ca3af;
+      --accent: #c2410c;
+      --accent-hover: #9a3412;
+      --accent-soft: #fff7ed;
+      --accent-border: #fed7aa;
+      --core: #0f766e;
+      --core-soft: #f0fdfa;
+      --dev: #1d4ed8;
+      --dev-soft: #eff6ff;
+      --spec: #6d28d9;
+      --spec-soft: #f5f3ff;
+      --plan: #52525b;
+      --plan-soft: #f4f4f5;
+      --ffi: #b45309;
+      --ffi-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --cap-bg: #f3f4f6;
+      --cap-label-bg: #e5e7eb;
+      --code-bg: #f6f7f9;
+      --code-text: #111827;
+      --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.04);
+      --shadow-md: 0 6px 20px rgba(17, 24, 39, 0.06);
+      --shadow-lg: 0 24px 60px rgba(17, 24, 39, 0.14);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-pill: 999px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, "Noto Sans Devanagari", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b0b0d;
+      --bg-soft: #151518;
+      --bg-subtle: #111113;
+      --surface: #121215;
+      --header-bg: rgba(11, 11, 13, 0.88);
+      --border: #232329;
+      --border-strong: #35353e;
+      --text: #f4f4f5;
+      --text-2: #a1a1aa;
+      --text-3: #8b8b96;
+      --text-4: #62626d;
+      --accent: #fb923c;
+      --accent-hover: #fdba74;
+      --accent-soft: rgba(251, 146, 60, 0.12);
+      --accent-border: rgba(251, 146, 60, 0.34);
+      --core: #2dd4bf;
+      --core-soft: rgba(45, 212, 191, 0.12);
+      --dev: #60a5fa;
+      --dev-soft: rgba(96, 165, 250, 0.12);
+      --spec: #c4b5fd;
+      --spec-soft: rgba(196, 181, 253, 0.12);
+      --plan: #a1a1aa;
+      --plan-soft: rgba(161, 161, 170, 0.12);
+      --ffi: #fbbf24;
+      --ffi-soft: rgba(251, 191, 36, 0.12);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.12);
+      --cap-bg: #1b1b20;
+      --cap-label-bg: #26262d;
+      --code-bg: #141418;
+      --code-text: #f4f4f5;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.42);
+      --shadow-lg: 0 28px 64px rgba(0, 0, 0, 0.62);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: var(--text);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { color: var(--accent-hover); text-decoration: underline; }
+    button { font-family: inherit; cursor: pointer; }
+    code, .mono { font-family: var(--font-mono); }
+
+    .container {
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* =========================================================================
+       FROSTED MINIMAL HEADER
+       ========================================================================= */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: 58px;
+      background: var(--header-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: none;
+      border: 0;
+      padding: 2px 6px 2px 0;
+      color: var(--text);
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .brand:hover .brand-wordmark { color: var(--accent); }
+    .brand-dot { color: var(--accent); }
+
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .header-nav::-webkit-scrollbar { display: none; }
+    .nav-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border: 0;
+      background: none;
+      color: var(--text-2);
+      font-size: 13.5px;
+      font-weight: 500;
+      border-radius: var(--radius-sm);
+      white-space: nowrap;
+      transition: color 0.14s, background 0.14s;
+    }
+    .nav-btn:hover { color: var(--text); background: var(--bg-soft); }
+    .nav-btn.active { color: var(--text); font-weight: 600; }
+    .nav-btn.active::after {
+      content: "";
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: -11px;
+      height: 2px;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+    .nav-badge {
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1;
+      padding: 3px 6px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-soft);
+      color: var(--text-2);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid transparent;
+      background: none;
+      color: var(--text-2);
+      border-radius: var(--radius-sm);
+      transition: color 0.14s, background 0.14s, border-color 0.14s;
+    }
+    .icon-btn:hover { color: var(--text); background: var(--bg-soft); }
+
+    main { flex: 1; }
+
+    /* =========================================================================
+       SHARED SEARCH PILL (Whisper Gray)
+       ========================================================================= */
+    .search-shell {
+      position: relative;
+      width: 100%;
+      max-width: 620px;
+      margin: 0 auto;
+    }
+    .search-shell-left { margin: 0; max-width: 680px; }
+    .search-icon {
+      position: absolute;
+      left: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-3);
+      pointer-events: none;
+      display: flex;
+    }
+    .search-input {
+      width: 100%;
+      height: 52px;
+      padding: 0 78px 0 48px;
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--text);
+      background: var(--bg-soft);
+      border: 1px solid transparent;
+      border-radius: var(--radius-pill);
+      outline: none;
+      transition: border-color 0.16s, background 0.16s, box-shadow 0.16s;
+    }
+    .search-input-compact { height: 46px; font-size: 14.5px; }
+    .search-input::placeholder { color: var(--text-3); }
+    .search-input:focus {
+      background: var(--surface);
+      border-color: var(--accent-border);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+    .search-input::-webkit-search-cancel-button,
+    .search-input::-webkit-search-decoration { display: none; }
+    .search-kbd {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-3);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 2px 7px;
+      pointer-events: none;
+    }
+    .search-clear {
+      position: absolute;
+      right: 44px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border: 0;
+      border-radius: 50%;
+      background: var(--border-strong);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1;
+    }
+    .search-clear.show { display: inline-flex; }
+
+    /* =========================================================================
+       HOME PAGE (pub.dev Curated Rhythm + Apple/Google Breathing Room)
+       ========================================================================= */
+    .home-hero {
+      position: relative;
+      padding: 76px 0 60px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      overflow: hidden;
+    }
+    .hero-watermark {
+      position: absolute;
+      top: 50%;
+      right: 6%;
+      transform: translateY(-50%);
+      font-size: 150px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--text);
+      opacity: 0.024;
+      pointer-events: none;
+      user-select: none;
+    }
+    .home-hero-inner {
+      position: relative;
+      z-index: 1;
+      max-width: 720px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-3);
+      margin-bottom: 16px;
+      letter-spacing: 0.01em;
+    }
+    .hero-eyebrow .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .home-hero h1 {
+      margin: 0 0 14px;
+      font-size: clamp(30px, 4.4vw, 44px);
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 1.12;
+      color: var(--text);
+    }
+    .home-hero-sub {
+      margin: 0 auto 30px;
+      max-width: 560px;
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--text-2);
+    }
+    .search-hints {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 18px;
+      font-size: 12.5px;
+      color: var(--text-3);
+    }
+    .hint-link {
+      border: 0;
+      background: none;
+      padding: 2px 4px;
+      font-size: 12.5px;
+      color: var(--text-2);
+      border-radius: 4px;
+      transition: color 0.14s;
+    }
+    .hint-link:hover { color: var(--accent); text-decoration: underline; }
+    .hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 36px;
+      margin-top: 44px;
+      padding-top: 28px;
+      border-top: 1px solid var(--border);
+    }
+    .h-stat { text-align: center; }
+    .h-stat-val {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .h-stat-lbl {
+      font-size: 12px;
+      color: var(--text-3);
+      margin-top: 2px;
+    }
+
+    /* Curated Home Sections */
+    .home-section {
+      padding: 56px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .home-section.alt { background: var(--bg-subtle); }
+    .home-section:last-of-type { border-bottom: 0; }
+    .sec-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .sec-head h2 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text);
+    }
+    .sec-head p {
+      margin: 0;
+      font-size: 14.5px;
+      color: var(--text-2);
+    }
+    .view-all-btn {
+      border: 0;
+      background: none;
+      padding: 6px 0;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--accent);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .view-all-btn:hover { color: var(--accent-hover); text-decoration: underline; }
+
+    .card-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .card-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .card-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .curated-card {
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      padding: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.16s, box-shadow 0.16s, transform 0.16s;
+      cursor: pointer;
+    }
+    .curated-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-md);
+      transform: translateY(-1px);
+    }
+    .cc-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .cc-name {
+      font-size: 16.5px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text);
+    }
+    .curated-card:hover .cc-name { color: var(--accent); }
+    .cc-pts {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-3);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .cc-pts.high { color: var(--core); }
+    .cc-desc {
+      margin: 0 0 18px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text-2);
+      flex: 1;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .cc-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--text-3);
+    }
+    .domain-card {
+      padding: 20px 22px;
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .domain-card:hover {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+    }
+    .domain-card strong {
+      display: block;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .domain-card span {
+      font-size: 12.5px;
+      color: var(--text-3);
+    }
+
+    /* =========================================================================
+       STATUS DOTS & GROUPED pub.dev-STYLE CAPSULES (NO Pill Soup!)
+       ========================================================================= */
+    .status-dot-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-2);
+      white-space: nowrap;
+    }
+    .s-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .dot-core { background: var(--core); }
+    .dot-dev { background: var(--dev); }
+    .dot-spec { background: var(--spec); }
+    .dot-planned { background: var(--plan); }
+
+    .verified-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12.5px;
+      color: var(--text-2);
+      white-space: nowrap;
+    }
+    .verified-inline svg { color: var(--core); flex-shrink: 0; }
+
+    /* Single grouped capsule mimicking pub.dev SDK / Platform pill */
+    .capsule-group {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--cap-bg);
+      font-size: 11.5px;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .capsule-lbl {
+      background: var(--cap-label-bg);
+      color: var(--text-2);
+      font-weight: 600;
+      font-size: 10px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 6px 8px;
+    }
+    .capsule-vals {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 10px;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+    .capsule-ffi .capsule-lbl {
+      background: var(--ffi-soft);
+      color: var(--ffi);
+    }
+    .capsule-ffi .capsule-vals {
+      background: var(--ffi-soft);
+      color: var(--ffi);
+      font-family: var(--font-sans);
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       PACKAGES BROWSE LIST (Airy Hairline Rows)
+       ========================================================================= */
+    .browse-bar {
+      padding: 28px 0;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-subtle);
+    }
+    .browse-bar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .browse-note {
+      font-size: 12.5px;
+      color: var(--text-3);
+      margin-top: 10px;
+    }
+
+    .catalog-layout {
+      display: grid;
+      grid-template-columns: 224px minmax(0, 1fr);
+      gap: 48px;
+      padding: 36px 0 72px;
+      align-items: start;
+    }
+    .mobile-filter-bar { display: none; margin-bottom: 8px; }
+    .mobile-filter-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    .sidebar {
+      position: sticky;
+      top: 82px;
+      max-height: calc(100vh - 104px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .sb-section { margin-bottom: 28px; }
+    .sb-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-3);
+      padding: 0 8px 8px;
+      margin-bottom: 6px;
+    }
+    .sb-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      border: 0;
+      border-radius: var(--radius-sm);
+      background: none;
+      color: var(--text-2);
+      font-size: 13.5px;
+      text-align: left;
+      transition: background 0.12s, color 0.12s;
+    }
+    .sb-btn:hover { background: var(--bg-soft); color: var(--text); }
+    .sb-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .sb-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sb-count { font-size: 11.5px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+    .sb-btn.active .sb-count { color: var(--accent); }
+
+    .target-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 4px 6px 0;
+    }
+    .t-pill {
+      padding: 4px 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-2);
+      background: var(--bg-soft);
+      border: 0;
+      border-radius: var(--radius-pill);
+      transition: color 0.12s, background 0.12s;
+    }
+    .t-pill:hover { color: var(--text); }
+    .t-pill.active { background: var(--text); color: var(--bg); }
+
+    .results-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .results-summary {
+      font-size: 14px;
+      color: var(--text-2);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .clear-inline {
+      border: 0;
+      background: none;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 0 4px;
+      text-decoration: underline;
+    }
+    .sort-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-3);
+    }
+    .sort-select {
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 5px 10px;
+      outline: none;
+    }
+    .sort-select:focus { border-color: var(--accent); }
+
+    /* Spacious Package Row — pub.dev Breathing Room */
+    .pkg-list { display: flex; flex-direction: column; }
+    .pkg-row {
+      padding: 26px 0;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.12s;
+    }
+    .pkg-row.kb-focus {
+      background: var(--accent-soft);
+      margin: 0 -14px;
+      padding: 26px 14px;
+      border-radius: var(--radius-sm);
+    }
+    .row-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 32px;
+      align-items: start;
+    }
+    .row-title-line {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .pkg-name-btn {
+      border: 0;
+      background: none;
+      padding: 0;
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      text-align: left;
+    }
+    .pkg-name-btn:hover { color: var(--accent); text-decoration: underline; }
+    .via-tag {
+      font-size: 11.5px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+    }
+    .pkg-desc {
+      margin: 0 0 12px;
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: var(--text-2);
+      max-width: 68ch;
+    }
+    .row-meta-text {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-3);
+      margin-bottom: 14px;
+    }
+    .meta-sep { color: var(--text-4); }
+    .row-capsules-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .capsules-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Spacious pub.dev Right 3-Stat Readout (NO boxes!) */
+    .metrics-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 68px);
+      gap: 8px;
+      text-align: center;
+      flex-shrink: 0;
+      padding-top: 2px;
+    }
+    .metric-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 2px;
+      border: 0;
+      background: none;
+      border-radius: var(--radius-sm);
+      color: var(--text);
+    }
+    button.metric-cell:hover { background: var(--bg-soft); }
+    .metric-cell.liked .m-val { color: var(--accent); }
+    .m-val {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .m-val.pts-high { color: var(--core); }
+    .m-val.muted { color: var(--text-3); font-weight: 600; }
+    .m-lbl {
+      font-size: 11px;
+      color: var(--text-3);
+      margin-top: 3px;
+    }
+
+    .quiet-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .quiet-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 0;
+      background: none;
+      padding: 4px 2px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-3);
+      transition: color 0.12s;
+    }
+    .quiet-btn:hover { color: var(--text); }
+    .quiet-btn.active { color: var(--accent); font-weight: 600; }
+
+    .empty-state {
+      padding: 64px 20px;
+      text-align: center;
+      color: var(--text-2);
+    }
+    .empty-state h3 { margin: 0 0 8px; font-size: 18px; color: var(--text); }
+    .dym-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    /* =========================================================================
+       PACKAGE DETAIL PAGE — Inspired by pub.dev/packages/stack_trace
+       ========================================================================= */
+    .detail-wrap { padding: 28px 0 84px; }
+    .detail-nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-2);
+      background: var(--bg-soft);
+      border: 0;
+      border-radius: var(--radius-sm);
+      transition: color 0.12s, background 0.12s;
+    }
+    .back-btn:hover { color: var(--text); background: var(--cap-label-bg); }
+    .crumbs {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-3);
+    }
+    .crumb-link {
+      border: 0;
+      background: none;
+      padding: 0;
+      font-size: 13px;
+      color: var(--text-2);
+    }
+    .crumb-link:hover { color: var(--accent); text-decoration: underline; }
+
+    .detail-head { margin-bottom: 30px; }
+    .detail-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .detail-title {
+      margin: 0;
+      font-size: clamp(26px, 3.6vw, 34px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: var(--text);
+    }
+    .detail-ver {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text-2);
+    }
+    .inline-copy-btn {
+      width: 32px;
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-2);
+      border-radius: var(--radius-sm);
+      transition: border-color 0.14s, color 0.14s, background 0.14s;
+    }
+    .inline-copy-btn:hover {
+      border-color: var(--accent-border);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .header-like-btn {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-2);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      transition: border-color 0.14s, color 0.14s, background 0.14s;
+    }
+    .header-like-btn:hover { border-color: var(--border-strong); color: var(--text); }
+    .header-like-btn.liked {
+      color: var(--accent);
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+    }
+    .detail-pub-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 13.5px;
+      color: var(--text-2);
+      margin-bottom: 18px;
+    }
+    .detail-pub-link {
+      border: 0;
+      background: none;
+      padding: 0;
+      color: var(--accent);
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+    .detail-pub-link:hover { text-decoration: underline; }
+    .detail-capsules {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Clean Fixed Tabs Bar */
+    .detail-tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 36px;
+    }
+    .detail-tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      position: relative;
+      border: 0;
+      background: none;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-2);
+      white-space: nowrap;
+      transition: color 0.12s;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: var(--accent); font-weight: 600; }
+    .tab-btn.active::after {
+      content: "";
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      bottom: -1px;
+      height: 2px;
+      background: var(--accent);
+    }
+
+    /* Editorial 2-Column Layout with Spacious Right Rail */
+    .detail-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 268px;
+      gap: 56px;
+      align-items: start;
+    }
+    .detail-main {
+      max-width: 72ch;
+    }
+    .detail-main h2 {
+      margin: 34px 0 12px;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .detail-main h2:first-child { margin-top: 0; }
+    .detail-main h3 {
+      margin: 26px 0 10px;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .detail-main h3:first-child { margin-top: 0; }
+    .detail-main p {
+      margin: 0 0 16px;
+      font-size: 15px;
+      line-height: 1.7;
+      color: var(--text-2);
+    }
+    .detail-main ul {
+      margin: 0 0 18px;
+      padding-left: 20px;
+      color: var(--text-2);
+      font-size: 14.5px;
+    }
+    .detail-main li { margin-bottom: 8px; }
+
+    .status-callout {
+      padding: 14px 18px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-soft);
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--text-2);
+      margin-bottom: 24px;
+    }
+    .status-callout strong { color: var(--text); }
+    .status-callout.callout-core { background: var(--core-soft); }
+    .status-callout.callout-warn { background: var(--ffi-soft); }
+
+    .code-box {
+      background: var(--code-bg);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 14px 0 22px;
+      overflow: hidden;
+    }
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      font-size: 11.5px;
+      color: var(--text-3);
+      border-bottom: 1px solid var(--border);
+    }
+    .code-box pre {
+      margin: 0;
+      padding: 16px 18px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--code-text);
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-2);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .copy-btn:hover { border-color: var(--accent-border); color: var(--accent); }
+
+    /* pub.dev Flat Right Metadata Rail (Zero Heavy Boxes!) */
+    .detail-rail {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+    .rail-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: left;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+    }
+    .rail-stat-btn {
+      display: flex;
+      flex-direction: column;
+      border: 0;
+      background: none;
+      padding: 2px 0;
+      text-align: left;
+      color: var(--text);
+    }
+    .rail-stat-btn:hover .rs-num { color: var(--accent); }
+    .rs-num {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+    .rs-num.pts-high { color: var(--core); }
+    .rs-num.muted { color: var(--text-3); }
+    .rs-lbl {
+      font-size: 11.5px;
+      color: var(--text-3);
+      margin-top: 4px;
+    }
+    .rail-sec h4 {
+      margin: 0 0 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+    .rail-links {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 13.5px;
+    }
+    .rail-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 0;
+      background: none;
+      padding: 0;
+      font-size: 13.5px;
+      color: var(--accent);
+      text-align: left;
+    }
+    .rail-link-btn:hover { color: var(--accent-hover); text-decoration: underline; }
+    .rail-desc {
+      margin: 0 0 12px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--text-2);
+    }
+    .rail-sub-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      margin: 14px 0 6px;
+    }
+    .dep-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      font-size: 13px;
+    }
+    .rail-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 8px;
+    }
+
+    /* Weekly Downloads Chart (pub.dev Right-Rail Feature) */
+    .dl-chart-box {
+      position: relative;
+      padding: 14px 12px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+    }
+    .dl-chart-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .dl-chart-date {
+      font-size: 11px;
+      color: var(--text-3);
+      font-variant-numeric: tabular-nums;
+    }
+    .dl-chart-peak {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-2);
+    }
+    .dl-chart-svg {
+      width: 100%;
+      height: 120px;
+      display: block;
+      overflow: visible;
+    }
+    .dl-axis-label {
+      font-size: 9px;
+      fill: var(--text-3);
+      opacity: 0.85;
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+    }
+    .dl-chart-note {
+      font-size: 11px;
+      color: var(--text-3);
+      margin-top: 8px;
+      line-height: 1.45;
+    }
+    .dl-tooltip {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--bg);
+      background: var(--text);
+      border-radius: 5px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s;
+      white-space: nowrap;
+      z-index: 4;
+    }
+    .dl-tooltip.show { opacity: 1; }
+    .dl-hit-dot {
+      opacity: 0;
+      transition: r 0.12s ease, opacity 0.12s ease;
+    }
+    .dl-hit-dot:hover { r: 4.2; opacity: 1; }
+    .mobile-rail-toggle {
+      display: none;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      margin-bottom: 18px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    .mobile-rail-toggle:hover { border-color: var(--border-strong); }
+    .mobile-rail-chev { transition: transform 0.18s ease; }
+    .mobile-rail-toggle[aria-expanded="true"] .mobile-rail-chev { transform: rotate(180deg); }
+    .ring-num { font-size: 19px; font-weight: 700; color: var(--text); }
+    .ring-den { font-size: 10.5px; color: var(--text-3); margin-top: 2px; }
+    .bd-item {
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .bd-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .bd-bar {
+      height: 6px;
+      border-radius: 99px;
+      background: var(--bg-soft);
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .bd-fill { height: 100%; border-radius: 99px; background: var(--core); }
+    .bd-fill.partial { background: var(--accent); }
+    .bd-note { font-size: 13px; color: var(--text-3); }
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13.5px;
+      color: var(--text-2);
+    }
+    .check-icon {
+      flex-shrink: 0;
+      font-size: 13px;
+      font-weight: 700;
+      width: 20px;
+      text-align: center;
+    }
+    .check-pass { color: var(--core); }
+    .check-wait { color: var(--text-4); }
+
+    /* Tables (Versions / Security / API) */
+    .clean-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      margin: 12px 0 28px;
+    }
+    .clean-table th, .clean-table td {
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    .clean-table th {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-3);
+      font-weight: 600;
+    }
+    .api-item {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .api-sig {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .api-kind {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin-right: 8px;
+    }
+    .api-desc { font-size: 13.5px; color: var(--text-2); }
+
+    /* Secondary Pages */
+    .page-wrap { padding: 36px 0 80px; }
+    .page-head { margin: 16px 0 32px; max-width: 72ch; }
+    .page-head h1 {
+      margin: 0 0 10px;
+      font-size: clamp(26px, 3.4vw, 34px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+    .page-head p { margin: 0; font-size: 15px; color: var(--text-2); line-height: 1.65; }
+    .info-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      background: var(--surface);
+    }
+    .info-card h3 { margin: 0 0 8px; font-size: 16.5px; }
+    .info-card p { margin: 0 0 12px; font-size: 14px; color: var(--text-2); line-height: 1.6; }
+    .mode-tabs {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-soft);
+      margin-bottom: 14px;
+    }
+    .mode-tab {
+      border: 0;
+      background: none;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-2);
+      border-radius: 6px;
+    }
+    .mode-tab.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Buttons */
+    .btn-primary, .btn-secondary, .btn-danger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      transition: background 0.14s, border-color 0.14s, color 0.14s;
+    }
+    .btn-primary { background: var(--text); color: var(--bg); }
+    .btn-primary:hover { background: var(--accent); color: #ffffff; }
+    .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border); }
+    .btn-secondary:hover { border-color: var(--border-strong); background: var(--bg-soft); }
+    .btn-secondary.active { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); }
+
+    /* =========================================================================
+       FOOTER (pub.dev Clean Horizontal Links)
+       ========================================================================= */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      background: var(--bg-subtle);
+      padding: 28px 0;
+      font-size: 12.5px;
+      color: var(--text-3);
+    }
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .footer-links {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+    .footer-links button, .footer-links a {
+      border: 0;
+      background: none;
+      padding: 0;
+      font-size: 12.5px;
+      color: var(--text-2);
+      text-decoration: none;
+    }
+    .footer-links button:hover, .footer-links a:hover { color: var(--accent); }
+
+    /* =========================================================================
+       MODALS & TOAST
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(5px);
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-head h2 { margin: 0; font-size: 16.5px; font-weight: 600; }
+    .modal-body { padding: 20px 22px 24px; }
+    .pref-group {
+      padding-bottom: 16px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .pref-group:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
+    .pref-label { font-size: 13.5px; font-weight: 600; margin-bottom: 3px; }
+    .pref-desc { font-size: 12.5px; color: var(--text-3); margin-bottom: 10px; }
+    .seg-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .seg-btn {
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-2);
+      background: var(--bg-soft);
+      border: 0;
+      border-radius: var(--radius-sm);
+    }
+    .seg-btn.active { background: var(--text); color: var(--bg); }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translate(-50%, 14px);
+      z-index: 120;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--bg);
+      background: var(--text);
+      border-radius: var(--radius-pill);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s, transform 0.18s;
+      box-shadow: var(--shadow-lg);
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* =========================================================================
+       RESPONSIVE
+       ========================================================================= */
+    @media (max-width: 960px) {
+      .card-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .card-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .catalog-layout { grid-template-columns: 1fr; gap: 20px; }
+      .mobile-filter-bar { display: block; }
+      .sidebar {
+        display: none;
+        position: static;
+        max-height: none;
+        padding: 16px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--bg-subtle);
+      }
+      .sidebar.open { display: block; }
+      .detail-grid { grid-template-columns: 1fr; gap: 16px; }
+      .mobile-rail-toggle { display: flex; }
+      .detail-rail {
+        display: none;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 20px;
+        background: var(--bg-subtle);
+        margin-bottom: 18px;
+      }
+      .detail-rail.open { display: flex; }
+      .hero-watermark { display: none; }
+    }
+    @media (max-width: 640px) {
+      .container { padding: 0 18px; }
+      .home-hero { padding: 48px 0 40px; }
+      .home-section { padding: 40px 0; }
+      .card-grid-2, .card-grid-3, .card-grid-4 { grid-template-columns: 1fr; }
+      .row-grid { grid-template-columns: 1fr; gap: 16px; }
+      .metrics-3 { grid-template-columns: repeat(3, auto); justify-content: start; gap: 28px; }
+      .header-like-btn { margin-left: 0; }
+      .search-kbd { display: none; }
+      .search-input { padding-right: 46px; }
+      .search-clear { right: 14px; }
+      .sec-head { flex-direction: column; align-items: flex-start; gap: 8px; }
+      .scores-hero { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <button class="brand" id="brandHomeBtn" type="button" title="dev.राम Home">
+        <svg width="34" height="34" viewBox="86 6 228 208" fill="none" aria-hidden="true">
+          <g fill="#d9481f">
+            <path d="M 164 114 A 34 34 0 0 1 193 80 L 193 114 Z"/>
+            <path d="M 207 80 A 34 34 0 0 1 236 114 L 207 114 Z"/>
+          </g>
+          <g fill="currentColor">
+            <path d="M 140 202 C 146 202, 150 198, 150 192 L 150 100 A 50 50 0 0 1 250 100 C 250 128, 234 148, 212 154 L 208 142 C 224 137, 236 122, 236 100 A 36 36 0 0 0 164 100 L 164 192 C 164 198, 168 202, 174 202 L 174 206 L 140 206 Z"/>
+            <path d="M 204 148 L 220 144 L 256 196 C 260 201, 263 202, 268 202 L 268 206 L 238 206 L 238 202 C 242 202, 243 199, 240 194 Z"/>
+          </g>
+          <path d="M 110 122 L 200 186 L 290 122" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M 104 118 C 118 82, 152 74, 182 98 L 200 103 L 218 98 C 248 74, 282 82, 296 118 L 286 123 C 274 96, 248 88, 222 110 L 200 116 L 178 110 C 152 88, 126 96, 114 123 Z" fill="currentColor"/>
+          <circle cx="105" cy="121" r="9" fill="currentColor"/>
+          <circle cx="295" cy="121" r="9" fill="currentColor"/>
+          <rect x="196" y="52" width="8" height="138" rx="4" fill="currentColor"/>
+          <path d="M 200 14 L 181 56 L 200 47 L 219 56 Z" fill="#d9481f" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          <g stroke="currentColor" stroke-width="2.2" stroke-linejoin="round">
+            <path d="M 197 166 L 184 182 L 184 202 L 197 190 Z" fill="#d9481f"/>
+            <path d="M 203 166 L 216 182 L 216 202 L 203 190 Z" fill="#d9481f"/>
+          </g>
+        </svg>
+        <span class="brand-wordmark">dev<span class="brand-dot">.</span>राम</span>
+      </button>
+
+      <nav class="header-nav" aria-label="Primary navigation">
+        <button class="nav-btn active" data-nav="home" type="button">Home</button>
+        <button class="nav-btn" data-nav="packages" type="button">Packages</button>
+        <button class="nav-btn" data-nav="roadmap" type="button">Roadmap</button>
+        <button class="nav-btn" data-nav="publish" type="button">Publish</button>
+      </nav>
+
+      <div class="header-actions">
+        <button class="btn-secondary" id="signInBtn" type="button" style="padding:5px 12px;font-size:12.5px;">Sign in</button>
+        <button class="icon-btn" id="themeQuickBtn" type="button" title="Toggle theme" aria-label="Toggle theme"></button>
+        <button class="icon-btn" id="settingsOpenBtn" type="button" title="Preferences" aria-label="Open preferences">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="appMain">
+    <div class="container page-wrap">
+      <div class="status-callout"><strong>Loading dev.raam-lang.com…</strong> Please ensure JavaScript is enabled.</div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div><strong>dev.raam-lang.com</strong> · Raam Language · Crafted in India</div>
+      <div class="footer-links">
+        <a href="https://www.raam-lang.com" target="_blank" rel="noopener noreferrer">raam-lang.com</a>
+        <button type="button" data-nav="roadmap">Roadmap</button>
+        <button type="button" data-info="scoring">Scoring</button>
+        <button type="button" data-info="policy">Policy</button>
+        <button type="button" data-info="security">Security</button>
+        <button type="button" data-info="rss">RSS</button>
+        <button type="button" id="footerSettingsBtn">Preferences</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Preferences Modal -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="settingsTitle">Preferences &amp; Data</h2>
+        <button class="icon-btn" id="settingsCloseBtn" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" id="settingsBody"></div>
+    </div>
+  </div>
+
+  <!-- Info / Policy / Reverse Deps Modal -->
+  <div class="modal-backdrop" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="infoTitle">Info</h2>
+        <button class="icon-btn" id="infoCloseBtn" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" id="infoBody"></div>
+    </div>
+  </div>
+
+  <input type="file" id="importWatchlistInput" accept="application/json,.json" hidden />
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    // =========================================================================
+    // SAFE STORAGE, CLIPBOARD & ENVIRONMENT HELPERS
+    // =========================================================================
+    function isPlainObj(v) { return !!v && typeof v === "object" && !Array.isArray(v); }
+    function getStorage() { try { return window.localStorage || null; } catch (e) { return null; } }
+    function loadJSON(key, fallback) {
+      try {
+        var s = getStorage();
+        if (!s) return fallback;
+        var raw = s.getItem(key);
+        if (!raw) return fallback;
+        var parsed = JSON.parse(raw);
+        if (isPlainObj(fallback) && !isPlainObj(parsed)) return fallback;
+        return parsed == null ? fallback : parsed;
+      } catch (e) { return fallback; }
+    }
+    function saveJSON(key, val) {
+      try { var s = getStorage(); if (s) s.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+    function removeStorage(key) {
+      try { var s = getStorage(); if (s) s.removeItem(key); } catch (e) {}
+    }
+    function onId(id, ev, fn) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener(ev, fn);
+    }
+    function getSafeHash() {
+      try { return (window.location && window.location.hash) ? window.location.hash : "#home"; } catch (e) { return "#home"; }
+    }
+    function safeSetHash(h, replace) {
+      try {
+        if (replace && window.history && typeof window.history.replaceState === "function") {
+          window.history.replaceState(null, "", h);
+        } else if (window.location) {
+          window.location.hash = h;
+        }
+      } catch (e) {}
+    }
+    function getScrollY() {
+      try { return window.pageYOffset || (document.documentElement && document.documentElement.scrollTop) || 0; } catch (e) { return 0; }
+    }
+    function safeScrollTo(top) {
+      try { window.scrollTo(0, top); } catch (e) {}
+    }
+    function esc(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // =========================================================================
+    // ICONS
+    // =========================================================================
+    function shieldSvg(size) {
+      var sz = size || 13;
+      return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>' +
+        '<path d="M9 12l2 2 4-4"></path></svg>';
+    }
+    function thumbSvg(filled, size) {
+      var sz = size || 14;
+      return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" fill="' + (filled ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"></path>' +
+        '<path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>';
+    }
+    function starSvg(filled, size) {
+      var sz = size || 13;
+      return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" fill="' + (filled ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>';
+    }
+    function copySvg(size) {
+      var sz = size || 13;
+      return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>' +
+        '<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+    }
+    function searchSvg() {
+      return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>';
+    }
+
+    // =========================================================================
+    // CONSTANTS & CATALOG (74 Packages · 16 Categories · Honest Metrics)
+    // =========================================================================
+    var STATUS_META = {
+      core:    { label: "Core · Bundled", dot: "dot-core",    rank: 0, note: "Bundled offline with ramc — zero external download required." },
+      dev:     { label: "In Active Dev",  dot: "dot-dev",     rank: 1, note: "Under active core engineering implementation. APIs may refine prior to 1.0." },
+      spec:    { label: "Spec Ready",     dot: "dot-spec",    rank: 2, note: "API contract and conformance targets defined; awaiting full native implementation." },
+      planned: { label: "Planned",        dot: "dot-planned", rank: 3, note: "On the official ecosystem roadmap for a subsequent rollout wave." }
+    };
+    var TARGETS = ["x64", "arm64", "wasm32", "freestanding"];
+    var CATEGORIES = [
+      "Core & Std",
+      "Security & Crypto",
+      "Web & Cloud",
+      "Databases & Search",
+      "AI & ML",
+      "Data & Science",
+      "Quantum",
+      "Astronomy & Astrology",
+      "Meetings & Realtime",
+      "Games & 3D",
+      "Apps, UI & Media",
+      "Browser & Mobile",
+      "Maps & GIS",
+      "Finance & ERP",
+      "Embedded & IoT",
+      "DevTools & VCS"
+    ];
+    var WAVES = [
+      { num: 1, title: "Wave 1 · CLI, Backend & Security Foundation", desc: "Zero-LLVM core, stdlib, crypto, TLS 1.3, HTTP, codecs, compression, ACID embedded SQL, and database drivers — enough to dogfood dev.raam-lang.com." },
+      { num: 2, title: "Wave 2 · Data Science, Local AI & Finance", desc: "NumPy-class tensors, Arrow/Parquet DataFrames, local LLM/quant/RAG inference, exact Decimal128/GST finance, and core math." },
+      { num: 3, title: "Wave 3 · Desktop Apps, Siya UI, Astrology & Realtime", desc: "Devanagari/BiDi shaping, pure image/audio/PDF codecs, Siya UI, NASA JPL DE440/SPICE + Vedic/Western astrology, GIS maps, and WebRTC meetings." },
+      { num: 4, title: "Wave 4 · Games, 3D/CAD, Quantum & Hanuman OS", desc: "GPU HAL + RSL shaders, ECS/physics, OpenQASM/state-vector/stabilizer quantum simulators, WASM plugin sandbox, IoT/robotics, and bare-metal HAL." }
+    ];
+    var BATCHES_96 = [
+      { id: "9.6.1", type: "Tier 1 std/", scope: "Anti-Rewrite Foundation Contracts (std/): Handle<T>, colorless fibers, Error chain + CancelToken, fallible Alloc/budget, std/codec/, AsyncIo + Platform/DeviceTensor traits, URL/UUID/Base64/SemVer/CLI/Config/Log + 2-layer wrappers." },
+      { id: "9.6.2", type: "Tier 1 std/", scope: "std/text/ (Zero-Font): UTF-8/16, Grapheme, BiDi, Line-Break, Indic/Devanagari cluster rules, NFC/NFKC, Regex (NFA/DFA), IANA tzdb + Lunar/Solar calendar." },
+      { id: "9.6.3", type: "Tier 1 std/", scope: "std/data/: BTreeMap/VecDeque/BinaryHeap/BitSet/LruCache/SmallVec, TOML/YAML/INI/.env/XML, RFC-4180 CSV, Zstd + FSE + LZ4 + Gzip/DEFLATE + zip/tar." },
+      { id: "9.6.4", type: "Tier 1 + 2", scope: "std/sys/ Reactor + raam-web + raam-sec-ext: IOCP/io_uring/epoll/kqueue, DoH DNS, fs watch/symlinks, RingChannel/Semaphore/Lazy, TLS HTTP/1.1–2–3(QUIC) core, Router/SMTP, HPKE/OPAQUE/FIDO2/MLS/TrustedClock/ACME/ECH/SCT/SLSA." },
+      { id: "9.6.5", type: "Registry MVP", scope: "dev.raam-lang.com MVP + Stability Shields: ramc new --lib/add/update/publish/search/api-diff/fix --migrate, shared global cache, Pure build.raam, Capability Escalation Alarm, PQC-signed Raam.lock, quality badges, local mock registry." },
+      { id: "9.6.6", type: "Tier 2 Official", scope: "raam-num & raam-db: NumPy/SciPy (N-D tensors, BLAS/GEMM, FFT, SVD/QR/Eigen, RK45/CG/GMRES, BigInt/BigDec, PCG64, reverse grad on DeviceTensor), ACID kv, SQLite-compat core SQL, complete df (Parquet/Arrow + ZBLK)." },
+      { id: "9.6.7", type: "Tier 2 Official", scope: "raam-ai (Inference + Training + ETL): qblock (trit/i2/i4/fp8), Safetensors/GGUF/ZBLK R/W, BPE, LoRA/QLoRA fine-tuning + AdamW/SGD core, Sparse MoE disk routing, triple-buffered NVMe streaming, paged KV-cache + ZRAM, streaming PDF/CSV/JSON -> Parquet/ZBLK ETL." },
+      { id: "9.6.8", type: "Tier 2 Official", scope: "App Verticals [caps = Pure]: raam-font (TTF/OTF/WOFF2 + GSUB/GPOS Devanagari/RTL/SDF), raam-media, raam-geo, raam-astro (sweph-class pure .raam), raam-finance (exact Decimal), raam-doc (PDF/XLSX using raam-font)." },
+      { id: "9.6.9", type: "Tier 2 + Gate", scope: "Science/Control + Wave 2 Chaos + Real-World Benchmarks: raam-robotics, raam-medical, raam-quantum (SIMD/QEC/MPS), ZK/STARK/FHE plugins; fuzzing Font/Image/PDF/SQL/HTTP/TLS/Zstd/Regex/Unicode; HTTP req/s+p99, KV/SQL OPS, Zstd MB/s, AI tok/s." }
+    ];
+    var MODES = {
+      dev: {
+        title: "dev (Default Prototyping)",
+        desc: "Ambient fs/net/clock access works smoothly for scripts and quick prototypes. Compiler gives non-blocking reminders instead of putting up walls.",
+        toml: '[package]\nname = "@you/hello-api"\nversion = "0.1.0"\nmode = "dev"\n\n[dependencies]\n"raam/http" = "0.1"\n"raam/codec" = "0.1"'
+      },
+      prod: {
+        title: "prod (--release)",
+        desc: "Declared capabilities in raam.toml are verified at build time, reproducible lockfile is checked, and no hidden install-time scripts execute.",
+        toml: '[package]\nname = "@you/hello-api"\nversion = "0.1.0"\nmode = "prod"\n\n[capabilities]\nallow = ["net", "clock"]\n\n[dependencies]\n"raam/http" = "0.1"\n"raam/tls" = "0.1"'
+      },
+      strict: {
+        title: "strict (--sandbox / Fintech & OS)",
+        desc: "Zero ambient authority, hard Tainted<T> compile-time wall, BLAKE3-pinned deps, WCET/fuel budgets, and explicit unsafe/FFI allowlists.",
+        toml: '[package]\nname = "@you/ledger-svc"\nversion = "0.1.0"\nmode = "strict"\n\n[capabilities]\nallow = ["net"]\ndeny_unsafe = true\ndeny_ffi = true\nfuel_limit = 50_000_000\n\n[dependencies]\n"raam/finance" = { version = "0.1", blake3 = "pin-required" }'
+      }
+    };
+
+    function mk(name, cat, status, wave, ver, targets, cap, stds, desc, opts) {
+      var o = opts || {};
+      var isFFI = !!o.ffi;
+      var sSpec = status === "core" ? 40 : status === "dev" ? 32 : status === "spec" ? 24 : 12;
+      var sTgt  = status === "core" ? 30 : status === "dev" ? Math.min(28, targets.length * 6 + 4) : status === "spec" ? Math.min(22, targets.length * 5) : Math.min(16, targets.length * 4);
+      var sSec  = status === "core" ? 38 : status === "dev" ? (isFFI ? 18 : 30) : status === "spec" ? (isFFI ? 14 : 24) : (isFFI ? 10 : 16);
+      var sKat  = status === "core" ? 28 : status === "dev" ? 18 : status === "spec" ? 10 : 4;
+      var sDoc  = status === "core" ? 18 : status === "dev" ? 12 : status === "spec" ? 8 : 4;
+      var pts   = sSpec + sTgt + sSec + sKat + sDoc;
+      return {
+        name: name,
+        cat: cat,
+        status: status,
+        wave: wave,
+        ver: ver,
+        uploaded: o.uploaded || (status === "core" ? "Dec 2026" : status === "dev" ? "Dec 2026" : "Roadmap"),
+        targets: targets,
+        cap: cap,
+        stds: stds,
+        desc: desc,
+        ffi: isFFI,
+        note: o.note || "",
+        publisher: o.publisher || "raam-lang.com",
+        license: o.license || "Apache-2.0 / MIT",
+        minRamc: o.minRamc || "0.9.5-dev",
+        pts: pts,
+        breakdown: [
+          { label: "API Spec & Architecture", score: sSpec, max: 40, note: status === "core" ? "Frozen contract bundled with ramc" : status === "dev" ? "Active implementation contract" : status === "spec" ? "Draft specification open for review" : "Roadmap scope defined" },
+          { label: "Target Portability", score: sTgt, max: 30, note: "Supported targets: " + targets.join(", ") },
+          { label: "Capability & Safety Design", score: sSec, max: 40, note: isFFI ? "FFI escape hatch — wraps external ABI" : "Pure native design · cap: " + cap },
+          { label: "Conformance & KAT Suite", score: sKat, max: 30, note: "Vectors: " + stds.join(", ") },
+          { label: "Documentation & Examples", score: sDoc, max: 20, note: status === "core" ? "Offline reference & doc-tests" : "Example sketch available" }
+        ]
+      };
+    }
+
+    var PACKAGES = [
+      // 1. Core & Std (8)
+      mk("core/alloc", "Core & Std", "core", 1, "0.9.5-dev", ["x64","arm64","wasm32","freestanding"], "none", ["zero-libc","OOM-safe"], "Allocator trait with arena bump, slab, pool, buddy/page allocators and OS page decommit."),
+      mk("core/simd", "Core & Std", "core", 1, "0.9.5-dev", ["x64","arm64","wasm32","freestanding"], "none", ["AVX1","AVX2","NEON","WASM128"], "Portable packed SIMD lanes (u8x16, i32x4, f32x4, f64x2) with deterministic strict/fast FP lowering."),
+      mk("std/collections", "Core & Std", "core", 1, "0.9.5-dev", ["x64","arm64","wasm32","freestanding"], "none", ["CSPRNG Map","4-ary Heap"], "Vec, SmallVec, Deque, keyed CSPRNG Map, BTreeMap, 4-ary cache-friendly Heap, RoaringBitSet and RadixTree."),
+      mk("std/text", "Core & Std", "core", 1, "0.9.5-dev", ["x64","arm64","wasm32","freestanding"], "none", ["UTF-8","UAX #29","ReDoS-safe"], "UTF-8/16/32 text core, Unicode normalization, SIMD memchr/Aho-Corasick and linear-time Thompson NFA regex."),
+      mk("std/fs", "Core & Std", "core", 1, "0.9.5-dev", ["x64","arm64"], "fs", ["atomic rename","mmap"], "Cross-platform paths, vectored I/O, mmap, atomic write-and-rename, locks and native file watcher."),
+      mk("std/async", "Core & Std", "core", 1, "0.9.5-dev", ["x64","arm64","wasm32"], "net", ["IOCP","io_uring","epoll","kqueue"], "Structured concurrency nurseries, cancellation tokens, deadlines, timers and native async reactor."),
+      mk("std/sec", "Core & Std", "core", 1, "0.9.5-dev", ["x64","arm64","wasm32","freestanding"], "none", ["Tainted<T>","secret<T>","BLAKE3 log"], "Compile-time taint barriers, constant-time wipe, capability tokens, fuel budgets and audit receipt log."),
+      mk("std/test", "Core & Std", "core", 1, "0.9.5-dev", ["x64","arm64","wasm32"], "none", ["median/IQR","dudect","fuzz"], "Integrated unit/property tests, coverage-guided fuzzer, Peak RSS bench harness and dudect CT checks."),
+
+      // 2. Security & Crypto (5)
+      mk("raam/crypto", "Security & Crypto", "dev", 1, "0.1.0-dev", ["x64","arm64","wasm32","freestanding"], "none", ["RFC 8439","FIPS 180-4","BLAKE3","dudect"], "Constant-time SHA-256/512, SHA-3, BLAKE3, ChaCha20-Poly1305, AES-GCM, Argon2id, Ed25519, X25519 and X.509."),
+      mk("raam/crypto-pqc", "Security & Crypto", "spec", 1, "0.1.0-spec", ["x64","arm64","wasm32","freestanding"], "none", ["FIPS 203","FIPS 204","FIPS 205"], "Post-quantum ML-KEM (Kyber), ML-DSA (Dilithium) and SLH-DSA signatures in pure constant-time Raam."),
+      mk("raam/tls", "Security & Crypto", "dev", 1, "0.1.0-dev", ["x64","arm64","wasm32"], "net", ["RFC 8446","BoGo suite"], "Pure-native TLS 1.3 client/server with ALPN, SNI, session tickets, cert pinning and OS root store reader."),
+      mk("raam/ssh", "Security & Crypto", "planned", 2, "0.0.1-plan", ["x64","arm64"], "net", ["RFC 4251","Ed25519"], "Native SSH packet transport, key auth, SFTP subsystem and port-forwarding tunnel client/server."),
+      mk("raam/auth", "Security & Crypto", "spec", 2, "0.1.0-spec", ["x64","arm64","wasm32"], "net", ["OIDC","WebAuthn","PKCS#11"], "OAuth2/OIDC, Passkeys/WebAuthn, TOTP, JWT/PASETO, OS Keychain/TPM access and CMS document signing."),
+
+      // 3. Web & Cloud (6)
+      mk("raam/net", "Web & Cloud", "dev", 1, "0.1.0-dev", ["x64","arm64","freestanding"], "net", ["IPv4/IPv6","DoH","DTN"], "TCP/UDP/multicast, Unix/named pipes, native DNS resolver and offline store-and-forward DTN hooks."),
+      mk("raam/http", "Web & Cloud", "dev", 1, "0.1.0-dev", ["x64","arm64","wasm32"], "net", ["HTTP/1.1","HTTP/2","QUIC/H3"], "HTTP/1.1, HTTP/2, QUIC + HTTP/3 client/server, radix router, streaming multipart, SSE and WebSocket."),
+      mk("raam/rpc", "Web & Cloud", "spec", 1, "0.1.0-spec", ["x64","arm64","wasm32"], "net", ["gRPC wire","OpenAPI","GraphQL"], "Binary RPC, gRPC-compatible framing and schema codegen for .proto, OpenAPI and GraphQL."),
+      mk("raam/codec", "Web & Cloud", "dev", 1, "0.1.0-dev", ["x64","arm64","wasm32","freestanding"], "none", ["JSONTestSuite","CBOR","Protobuf"], "SIMD-scanned JSON, TOML, safe YAML 1.2, CSV, DoS-safe XML, MessagePack, CBOR, Protobuf and Base64."),
+      mk("raam/compress", "Web & Cloud", "dev", 1, "0.1.0-dev", ["x64","arm64","wasm32","freestanding"], "none", ["zstd","DEFLATE","Brotli"], "Pure LZ4, DEFLATE/gzip/zlib, zstd, Brotli, tar and zip readers hardened with strict zip-bomb caps."),
+      mk("raam/cloud-proto", "Web & Cloud", "planned", 2, "0.0.1-plan", ["x64","arm64"], "net", ["S3 SigV4","Kafka","NATS","AMQP"], "S3-compatible object storage client, Kafka, NATS, AMQP (RabbitMQ) and Raft consensus helpers."),
+
+      // 4. Databases & Search (4)
+      mk("raam/db-embed", "Databases & Search", "dev", 1, "0.1.0-dev", ["x64","arm64","wasm32"], "fs", ["ACID","WAL","MVCC","HNSW"], "Single-file SQL engine with B+Tree, crash-safe WAL, BM25 FTS, XChaCha20 at-rest and HNSW vector index."),
+      mk("raam/db-kv", "Databases & Search", "spec", 1, "0.1.0-spec", ["x64","arm64"], "fs", ["LSM-tree","mmap","TTL"], "Embedded LSM-tree/B+Tree key-value engine with prefix scans, compaction and zero-copy mmap reads."),
+      mk("raam/db-drivers", "Databases & Search", "spec", 1, "0.1.0-spec", ["x64","arm64"], "net", ["Postgres v3","RESP3","MySQL"], "Pure wire-protocol clients with TLS and connection pooling for PostgreSQL, MySQL, Redis, ClickHouse and MongoDB."),
+      mk("raam/search", "Databases & Search", "planned", 3, "0.0.1-plan", ["x64","arm64","wasm32"], "fs", ["BM25","trigram","fuzzy"], "Embedded inverted index, fuzzy trigram matcher and fast offline code/document search engine."),
+
+      // 5. AI & ML (6)
+      mk("raam/ai-quant", "AI & ML", "dev", 2, "0.1.0-dev", ["x64","arm64","wasm32","freestanding"], "none", ["fp16/bf16","Q4_K","1.58b trit"], "Packed fp32/fp16/bf16/fp8/i8/i4 (Q4_0, Q4_K, Q8_0) and native 1.58-bit trit dot-product kernels."),
+      mk("raam/ai-model", "AI & ML", "spec", 2, "0.1.0-spec", ["x64","arm64"], "fs", ["GGUF","Safetensors","ONNX"], "Streaming mmap loaders for GGUF, Safetensors and ONNX subset with disk-paged sparse MoE expert cache."),
+      mk("raam/ai-token", "AI & ML", "spec", 2, "0.1.0-spec", ["x64","arm64","wasm32"], "none", ["Byte-BPE","SentencePiece"], "Fast BPE, Byte-BPE, WordPiece, SentencePiece tokenizers and structured chat template formatters."),
+      mk("raam/ai-ops", "AI & ML", "spec", 2, "0.1.0-spec", ["x64","arm64","wasm32"], "none", ["RoPE","RMSNorm","KV-cache"], "Transformer ops (RMSNorm, RoPE, Softmax, SiLU, GELU, tiled attention), GBNF decoding and paged KV-cache."),
+      mk("raam/ai-train", "AI & ML", "planned", 2, "0.0.1-plan", ["x64","arm64"], "none", ["autograd","AdamW","GBDT"], "Reverse-mode autograd, LoRA fine-tuning and classical ML (k-means, PCA, SVM, Random Forest, GBDT)."),
+      mk("raam/ai-guard", "AI & ML", "spec", 2, "0.1.0-spec", ["x64","arm64","wasm32"], "none", ["Tainted<T>","RAG","ASR/OCR"], "Prompt-injection firewall, typed tool allowlists, BLAKE3 action receipts, offline RAG and speech/OCR hooks."),
+
+      // 6. Data & Science (5)
+      mk("raam/math", "Data & Science", "dev", 2, "0.1.0-dev", ["x64","arm64","wasm32","freestanding"], "none", ["IEEE-754","BigInt","autodiff"], "Elementary functions, Complex, CT BigInt, BigRat, dual-number forward autodiff, ODE/PDE and PCG64/ChaCha RNG."),
+      mk("raam/tensor", "Data & Science", "dev", 2, "0.1.0-dev", ["x64","arm64","wasm32"], "none", ["NumPy-level","BLAS","LAPACK","DLPack"], "Strided n-D Tensor<T>, broadcasting, SIMD GEMM/CONV, sparse CSR/CSC, LU/QR/SVD/Eigen and ND FFT."),
+      mk("raam/frame", "Data & Science", "spec", 2, "0.1.0-spec", ["x64","arm64","wasm32"], "fs", ["Arrow IPC","Parquet","SQL"], "Columnar DataFrame with null bitmaps, parallel Parquet/Arrow IPC I/O, joins, windowing and lazy SQL."),
+      mk("raam/stats", "Data & Science", "planned", 2, "0.0.1-plan", ["x64","arm64","wasm32"], "none", ["OLS/Ridge","FFT","SVG plot"], "Quantiles, hypothesis tests, regressions, time-series, DSP filters (FIR/IIR/Kalman) and SVG/PNG plotters."),
+      mk("raam/bio", "Data & Science", "planned", 4, "0.0.1-plan", ["x64","arm64"], "fs", ["FASTA","VCF","SMILES"], "Bioinformatics & chemistry parsers: FASTA/FASTQ, SAM/BAM/VCF, k-mer indices and SMILES molecular graphs."),
+
+      // 7. Quantum (4)
+      mk("raam/q-core", "Quantum", "spec", 4, "0.1.0-spec", ["x64","arm64","wasm32"], "none", ["unitary","gates","statevec"], "Complex qubit registers, standard gates (H, X/Y/Z, S, T, Rx/Ry/Rz, CNOT, Toffoli) and custom unitaries."),
+      mk("raam/q-sim", "Quantum", "spec", 4, "0.1.0-spec", ["x64","arm64"], "none", ["SIMD","density","Clifford"], "Multi-threaded state-vector, density-matrix noise channels and large-qubit Clifford/stabilizer simulators."),
+      mk("raam/q-qasm", "Quantum", "planned", 4, "0.0.1-plan", ["x64","arm64","wasm32"], "none", ["OpenQASM 3.0","QFT","VQE"], "OpenQASM 2.0/3.0 parser, circuit transpiler/optimizer, QFT/Grover/QPE/VQE/QAOA and QEC surface codes."),
+      mk("raam/q-viz", "Quantum", "planned", 4, "0.0.1-plan", ["x64","arm64","wasm32"], "net", ["Bloch SVG","QPU REST"], "Bloch sphere, circuit diagram SVG renderer, Jordan-Wigner chemistry helpers and QPU REST job adapters."),
+
+      // 8. Astronomy & Astrology (6)
+      mk("raam/astro-jpl", "Astronomy & Astrology", "spec", 3, "0.1.0-spec", ["x64","arm64","wasm32"], "fs", ["NASA DE440","DE441/442","NAIF SPICE","IAU SOFA"], "Pure reader for NASA JPL DE440/DE441/DE442 binary ephemeris, NAIF SPICE (.bsp/SPK) kernels and IAU SOFA/ERFA Earth rotation.", {
+        note: "Covers the NASA JPL planetary ephemeris family (DE440: 1550–2650 AD; DE441: −13,200 to +17,191 AD) plus NAIF SPICE .bsp kernels in pure native Raam with zero C library dependency."
+      }),
+      mk("raam/astro-ephem", "Astronomy & Astrology", "spec", 3, "0.1.0-spec", ["x64","arm64","wasm32","freestanding"], "none", ["VSOP87","ELP2000","Swiss Ephem parity"], "Analytic VSOP87/ELP2000 solvers, true/mean Rahu-Ketu nodes, precession, nutation and 0.001″ parity regression suite."),
+      mk("raam/astro-space", "Astronomy & Astrology", "planned", 3, "0.0.1-plan", ["x64","arm64","wasm32"], "none", ["SGP4/SDP4","TLE/OMM","Hipparcos","Gaia"], "Orbital satellite propagator (SGP4/TLE), sunrise/moonrise, eclipses, conjunctions and star catalog readers."),
+      mk("raam/astro-vedic", "Astronomy & Astrology", "spec", 3, "0.1.0-spec", ["x64","arm64","wasm32"], "none", ["Lahiri","Raman","KP","Drik Panchang"], "Ayanamsa systems, Tithi/Nakshatra/Yoga/Karana, D1–D60 Vargas, Vimshottari/Yogini Dashas, Ashtakavarga and Gochar."),
+      mk("raam/astro-western", "Astronomy & Astrology", "planned", 3, "0.0.1-plan", ["x64","arm64","wasm32"], "none", ["Placidus","Koch","Synastry"], "Tropical zodiac, house cusps (Placidus, Koch, Campanus, Whole Sign), aspects, orbs, progressions and returns."),
+      mk("raam/astro-chart-ui", "Astronomy & Astrology", "planned", 3, "0.0.1-plan", ["x64","arm64","wasm32"], "none", ["SVG","Offline Atlas"], "North/South/East Indian & Western wheel chart emitters plus offline city/lat-lon/elevation timezone database."),
+
+      // 9. Meetings & Realtime (4)
+      mk("raam/rtc-ice", "Meetings & Realtime", "spec", 3, "0.1.0-spec", ["x64","arm64"], "net", ["STUN","TURN","ICE"], "NAT traversal, STUN/TURN client-server helpers and ICE candidate gathering with IPv4/IPv6 support."),
+      mk("raam/rtc-core", "Meetings & Realtime", "planned", 3, "0.0.1-plan", ["x64","arm64"], "net", ["WebRTC","DTLS-SRTP","SFU"], "Full WebRTC-compatible stack (DTLS-SRTP, SCTP data channels, RTP/RTCP, jitter buffer) and lightweight SFU room server."),
+      mk("raam/audio-dsp", "Meetings & Realtime", "planned", 3, "0.0.1-plan", ["x64","arm64"], "audio", ["AEC","NS","AGC","Opus"], "Acoustic echo cancellation, noise suppression, auto-gain control, resampling, mixer and OS screen/audio capture."),
+      mk("raam/collab-sync", "Meetings & Realtime", "planned", 3, "0.0.1-plan", ["x64","arm64","wasm32"], "net", ["CRDT","WebM","captions"], "Offline-first CRDT docs/whiteboards, shared cursor sync, chunked WebM recording and live ASR caption hooks."),
+
+      // 10. Games & 3D (6)
+      mk("raam/gpu", "Games & 3D", "spec", 4, "0.1.0-spec", ["x64","arm64","wasm32"], "gpu", ["Vulkan","D3D12","Metal","CPU SIMD"], "Unified GPU HAL across Vulkan/D3D12/Metal/WebGPU plus pure-Raam SIMD software rasterizer for CI & Hanuman OS."),
+      mk("raam/rsl", "Games & 3D", "planned", 4, "0.0.1-plan", ["x64","arm64","wasm32"], "none", ["SPIR-V","DXIL","MSL"], "Raam Shader Language / IR compiling directly to SPIR-V, DXIL, MSL and CPU-SIMD with zero glslang/shaderc."),
+      mk("raam/geom", "Games & 3D", "dev", 4, "0.1.0-dev", ["x64","arm64","wasm32","freestanding"], "none", ["vec/mat","quat","BVH"], "Linear 2D/3D math, quaternions, splines, AABB/OBB, frustums, Perlin/Simplex/Worley noise and BVH/spatial hash."),
+      mk("raam/ecs", "Games & 3D", "spec", 4, "0.1.0-spec", ["x64","arm64","wasm32"], "none", ["archetype","sparse-set"], "Cache-friendly archetype and sparse-set Entity Component System with fixed-timestep game loop and input map."),
+      mk("raam/physics", "Games & 3D", "planned", 4, "0.0.1-plan", ["x64","arm64","wasm32"], "none", ["GJK/EPA","rigid-body","2D/3D"], "Pure 2D & 3D collision detection, rigid-body solvers, joints, raycasts, character controllers and A* navmesh."),
+      mk("raam/game-assets", "Games & 3D", "planned", 4, "0.0.1-plan", ["x64","arm64","wasm32"], "fs", ["glTF 2.0","BCn/ASTC","rollback"], "glTF 2.0/OBJ/Tiled loaders, BCn/ASTC/ETC2 codecs, UDP/QUIC rollback netcode and CAD/exact-mesh helpers."),
+
+      // 11. Apps, UI & Media (7)
+      mk("raam/image", "Apps, UI & Media", "spec", 3, "0.1.0-spec", ["x64","arm64","wasm32"], "none", ["PNG","JPEG","WebP","SVG"], "Fuzz-hardened PNG, JPEG, WebP, GIF, BMP, QOI and SVG rasterizer with sRGB/OKLab/CMYK and Lanczos resize."),
+      mk("raam/text-ui", "Apps, UI & Media", "spec", 3, "0.1.0-spec", ["x64","arm64","wasm32"], "none", ["TTF/WOFF2","GSUB/GPOS","BiDi"], "Font parser, SDF glyph atlas and full OpenType shaping for Devanagari/Indic conjuncts, matras and Arabic RTL."),
+      mk("raam/audio", "Apps, UI & Media", "planned", 3, "0.0.1-plan", ["x64","arm64"], "audio", ["WAV","FLAC","Opus","WASAPI"], "Native WAV/FLAC/Vorbis/Opus/MP3 decoders, 3D panning and direct WASAPI/ALSA/PipeWire/CoreAudio ring buffers."),
+      mk("raam/video", "Apps, UI & Media", "planned", 4, "0.0.1-plan", ["x64","arm64"], "gpu", ["MP4/MKV","WebM","AV1"], "MP4/MKV/WebM demuxers, royalty-free VP8/AV1 software decode subset and optional OS hardware-accel decode path."),
+      mk("raam/window", "Apps, UI & Media", "spec", 3, "0.1.0-spec", ["x64","arm64"], "ui", ["Win32","Wayland","AppKit","IME"], "Native windows, HiDPI, multi-monitor, Indic/CJK IME, clipboard, file dialogs, tray and accessibility tree."),
+      mk("raam/ui", "Apps, UI & Media", "spec", 3, "0.1.0-spec", ["x64","arm64","wasm32"], "ui", ["Siya UI","damage-rect","a11y"], "Declarative flex/grid layout, virtualized tables, code editor widget, theming and low-power static damage rects."),
+      mk("raam/office", "Apps, UI & Media", "planned", 3, "0.0.1-plan", ["x64","arm64","wasm32"], "fs", ["PDF","OOXML","QR","Print"], "Pure .xlsx/.docx/.pptx read-write, PDF generator/extractor, Markdown typesetting, QR/barcodes and print spooler."),
+
+      // 12. Browser & Mobile (2)
+      mk("raam/web-sys", "Browser & Mobile", "spec", 3, "0.1.0-spec", ["wasm32"], "net", ["DOM","Fetch","WebGPU","IDB"], "Zero-glue WASM32 browser interop bindings for DOM, Fetch, WebSocket, Canvas/WebGPU, IndexedDB and History."),
+      mk("raam/mobile-kit", "Browser & Mobile", "planned", 4, "0.0.1-plan", ["arm64"], "ui", ["Android NDK","iOS","APK/AAB"], "Android JNI/NDK and iOS Obj-C/Swift bridges, signing/packaging, GPS, camera, biometrics, push and delta updater."),
+
+      // 13. Maps & GIS (2)
+      mk("raam/geo", "Maps & GIS", "spec", 3, "0.1.0-spec", ["x64","arm64","wasm32"], "none", ["GeoJSON","WGS84","MVT"], "GeoJSON/WKT/shapefile parsers, WGS84/UTM/Web Mercator projections, geodesic math and vector tile (MVT) decoding."),
+      mk("raam/route", "Maps & GIS", "planned", 3, "0.0.1-plan", ["x64","arm64"], "fs", ["A*","CH","OSM offline"], "Offline OpenStreetMap road graph extraction, A*/contraction-hierarchy routing and turn-by-turn helpers."),
+
+      // 14. Finance & ERP (2)
+      mk("raam/finance", "Finance & ERP", "spec", 2, "0.1.0-spec", ["x64","arm64","wasm32","freestanding"], "none", ["Decimal128","GST","Lakhs/Crores"], "Exact Decimal128 arithmetic, currency rounding, Indian GST/invoice/e-way primitives and double-entry ledger core."),
+      mk("raam/banking", "Finance & ERP", "planned", 3, "0.0.1-plan", ["x64","arm64"], "net", ["ISO 20022","UPI","FIX"], "Payment & banking message codecs: ISO 20022 XML, UPI/QR intent payload builders and FIX trading wire framing."),
+
+      // 15. Embedded & IoT (4)
+      mk("raam/hal", "Embedded & IoT", "spec", 4, "0.1.0-spec", ["x64","arm64","freestanding"], "mmio", ["ACPI","PCIe","NVMe","VirtIO"], "Volatile MMIO, DMA ring buffers, page tables, interrupt dispatch and register defs for ACPI/PCIe/NVMe/xHCI/VirtIO."),
+      mk("raam/iot", "Embedded & IoT", "planned", 4, "0.0.1-plan", ["arm64","freestanding"], "mmio", ["UART","I2C/SPI","CAN","MQTT/OTA"], "Serial/UART, I2C, SPI, CAN, Modbus, BLE, MQTT/CoAP protocol stacks and signed atomic OTA firmware updates."),
+      mk("raam/mesh-dtn", "Embedded & IoT", "planned", 4, "0.0.1-plan", ["x64","arm64","freestanding"], "net", ["LoRa","DTN","sneakernet"], "Offline LAN/Wi-Fi Direct/LoRa store-and-forward DTN sync and signed USB sneakernet bundle exchange."),
+      mk("raam/robotics", "Embedded & IoT", "planned", 4, "0.0.1-plan", ["arm64","freestanding"], "mmio", ["SLAM","IMU","PID","ROS2"], "Kinematics, basic SLAM, IMU sensor fusion, motor/servo drivers, PID control loops and optional ROS2 bridge."),
+
+      // 16. DevTools & VCS (3)
+      mk("raam/wasm-rt", "DevTools & VCS", "planned", 4, "0.0.1-plan", ["x64","arm64"], "none", ["WASM","sandbox","AOT"], "Pure native WebAssembly interpreter/AOT plugin sandbox with fuel limits for safe modding and cloud extensions."),
+      mk("raam/vcs", "DevTools & VCS", "planned", 4, "0.0.1-plan", ["x64","arm64"], "fs", ["Git","packfile","CDC"], "Native Git object/index/packfile/diff/merge engine and content-addressed chunking for offline sync & rpkg."),
+      mk("raam/cuda-sys", "DevTools & VCS", "spec", 4, "0.1.0-spec", ["x64","arm64"], "ffi", ["C ABI","ramc bindgen"], "Optional FFI escape-hatch binding for proprietary NVIDIA CUDA / cuBLAS drivers while keeping core pure native.", {
+        ffi: true,
+        publisher: "raam-lang.com"
+      })
+    ];
+
+    var PKG_MAP = {};
+    for (var pi = 0; pi < PACKAGES.length; pi++) PKG_MAP[PACKAGES[pi].name] = PACKAGES[pi];
+    var VALID_NAMES = new Set(Object.keys(PKG_MAP));
+
+    // =========================================================================
+    // REAL DEPENDENCY GRAPH & AUTO-COMPUTED REVERSE DEPENDENCIES
+    // =========================================================================
+    var DEPS = {
+      "std/collections": ["core/alloc"],
+      "std/text": ["core/alloc", "core/simd"],
+      "std/fs": ["core/alloc", "std/text"],
+      "std/async": ["core/alloc", "std/collections"],
+      "std/sec": ["core/alloc", "std/text"],
+      "std/test": ["std/collections", "std/text", "std/sec"],
+      "raam/crypto": ["core/alloc", "core/simd", "std/sec"],
+      "raam/crypto-pqc": ["core/alloc", "raam/crypto"],
+      "raam/tls": ["core/alloc", "std/sec", "raam/crypto", "raam/net"],
+      "raam/ssh": ["raam/crypto", "raam/net", "std/async"],
+      "raam/auth": ["raam/crypto", "raam/tls", "raam/codec"],
+      "raam/net": ["core/alloc", "std/async"],
+      "raam/http": ["std/async", "raam/net", "raam/tls", "raam/codec", "raam/compress"],
+      "raam/rpc": ["raam/http", "raam/codec"],
+      "raam/codec": ["core/alloc", "core/simd", "std/text"],
+      "raam/compress": ["core/alloc", "core/simd"],
+      "raam/cloud-proto": ["raam/http", "raam/tls", "raam/codec", "raam/crypto"],
+      "raam/db-embed": ["std/fs", "std/collections", "raam/crypto", "raam/compress"],
+      "raam/db-kv": ["std/fs", "raam/compress"],
+      "raam/db-drivers": ["raam/net", "raam/tls", "raam/codec"],
+      "raam/search": ["std/fs", "std/text", "raam/compress"],
+      "raam/ai-quant": ["core/alloc", "core/simd"],
+      "raam/ai-model": ["std/fs", "raam/codec", "raam/ai-quant"],
+      "raam/ai-token": ["std/text", "std/collections", "raam/codec"],
+      "raam/ai-ops": ["raam/tensor", "raam/ai-quant", "raam/ai-token"],
+      "raam/ai-train": ["raam/tensor", "raam/math"],
+      "raam/ai-guard": ["std/sec", "raam/crypto", "raam/db-embed", "raam/ai-ops"],
+      "raam/math": ["core/simd", "std/sec"],
+      "raam/tensor": ["core/alloc", "core/simd", "raam/math"],
+      "raam/frame": ["std/fs", "raam/codec", "raam/compress", "raam/tensor"],
+      "raam/stats": ["raam/math", "raam/tensor"],
+      "raam/bio": ["std/fs", "std/text", "raam/compress"],
+      "raam/q-core": ["core/alloc", "raam/math"],
+      "raam/q-sim": ["core/simd", "raam/q-core", "raam/tensor"],
+      "raam/q-qasm": ["std/text", "raam/q-core", "raam/q-sim"],
+      "raam/q-viz": ["raam/q-core", "raam/http", "raam/image"],
+      "raam/astro-jpl": ["std/fs", "raam/math"],
+      "raam/astro-ephem": ["raam/math"],
+      "raam/astro-space": ["raam/math", "raam/astro-ephem"],
+      "raam/astro-vedic": ["raam/astro-jpl", "raam/astro-ephem"],
+      "raam/astro-western": ["raam/astro-ephem"],
+      "raam/astro-chart-ui": ["raam/astro-vedic", "raam/astro-western", "raam/image", "raam/text-ui"],
+      "raam/rtc-ice": ["raam/net", "raam/crypto"],
+      "raam/rtc-core": ["raam/rtc-ice", "raam/tls", "std/async"],
+      "raam/audio-dsp": ["core/simd", "raam/math"],
+      "raam/collab-sync": ["raam/http", "raam/crypto", "raam/codec"],
+      "raam/gpu": ["core/alloc", "core/simd", "raam/window"],
+      "raam/rsl": ["std/text", "raam/gpu"],
+      "raam/geom": ["core/simd", "raam/math"],
+      "raam/ecs": ["core/alloc", "std/collections"],
+      "raam/physics": ["raam/geom", "raam/ecs"],
+      "raam/game-assets": ["std/fs", "raam/codec", "raam/compress", "raam/geom"],
+      "raam/image": ["core/simd", "raam/compress"],
+      "raam/text-ui": ["std/text", "raam/image"],
+      "raam/audio": ["core/alloc", "raam/audio-dsp"],
+      "raam/video": ["std/fs", "raam/gpu", "raam/audio"],
+      "raam/window": ["core/alloc", "std/collections"],
+      "raam/ui": ["raam/window", "raam/text-ui", "raam/image", "raam/gpu"],
+      "raam/office": ["std/fs", "raam/compress", "raam/codec", "raam/image", "raam/text-ui"],
+      "raam/web-sys": ["std/text", "raam/codec"],
+      "raam/mobile-kit": ["raam/window", "raam/crypto"],
+      "raam/geo": ["raam/codec", "raam/math"],
+      "raam/route": ["std/fs", "std/collections", "raam/geo"],
+      "raam/finance": ["core/alloc", "raam/math"],
+      "raam/banking": ["raam/finance", "raam/codec", "raam/tls"],
+      "raam/hal": ["core/alloc"],
+      "raam/iot": ["raam/hal", "raam/crypto", "raam/codec"],
+      "raam/mesh-dtn": ["raam/net", "raam/crypto", "raam/db-kv"],
+      "raam/robotics": ["raam/hal", "raam/math", "raam/geom"],
+      "raam/wasm-rt": ["core/alloc", "std/sec"],
+      "raam/vcs": ["std/fs", "raam/crypto", "raam/compress"],
+      "raam/cuda-sys": ["raam/tensor"]
+    };
+
+    var REV_DEPS = {};
+    Object.keys(DEPS).forEach(function (src) {
+      var list = DEPS[src];
+      for (var i = 0; i < list.length; i++) {
+        var dep = list[i];
+        if (!REV_DEPS[dep]) REV_DEPS[dep] = [];
+        REV_DEPS[dep].push(src);
+      }
+    });
+
+    // Featured API Reference Symbols
+    var API_SYMBOLS = {
+      "raam/astro-jpl": [
+        { kind: "fn", sig: "open_de440(path: Str) !Ephemeris", desc: "Opens a NASA JPL DE440/DE441/DE442 binary SPK/BSP ephemeris kernel via zero-copy mmap." },
+        { kind: "fn", sig: "julian_day(year: i32, month: u8, day: u8, hour_ut: f64) f64", desc: "Converts Gregorian/Julian calendar date and UT hours to exact Julian Day." },
+        { kind: "fn", sig: "Ephemeris.geocentric(body: Body, jd: f64) StateVec", desc: "Computes geocentric ecliptic/equatorial longitude, latitude, distance and velocity." },
+        { kind: "fn", sig: "Ephemeris.topocentric(body: Body, jd: f64, site: GeoSite) StateVec", desc: "Applies parallax, nutation and aberration corrections for an Earth observer." }
+      ],
+      "raam/astro-vedic": [
+        { kind: "struct", sig: "Config { ayanamsa: Ayanamsa, node: NodeMode }", desc: "Selects Lahiri/Chitrapaksha, Raman, KP, Fagan-Bradley or custom ayanamsa with true/mean Rahu-Ketu." },
+        { kind: "fn", sig: "panchang(date: Date, lat: f64, lon: f64, cfg: Config) !Panchang", desc: "Returns Tithi, Vara, Nakshatra, Pada, Yoga, Karana and exact sunrise/sunset timings." },
+        { kind: "fn", sig: "varga_chart(chart: Chart, div: u8) VargaChart", desc: "Calculates divisional charts D1 through D60 (Shodashvarga)." },
+        { kind: "fn", sig: "vimshottari_dasha(moon_lon: f64, birth_jd: f64) []DashaPeriod", desc: "Generates Mahadasha, Antardasha and Pratyantardasha periods." }
+      ],
+      "raam/crypto": [
+        { kind: "fn", sig: "blake3_hex(data: []u8) Str", desc: "Computes constant-time BLAKE3 digest using scalar or CPUID AVX2/NEON acceleration." },
+        { kind: "fn", sig: "sha256(data: []u8) [32]u8", desc: "FIPS 180-4 SHA-256 with automatic SHA-NI dispatch when present." },
+        { kind: "fn", sig: "aead_seal(key: secret<[32]u8>, nonce: [12]u8, ad: []u8, pt: []u8) []u8", desc: "ChaCha20-Poly1305 authenticated encryption with secret<T> key barrier." },
+        { kind: "fn", sig: "argon2id_hash(pw: secret<[]u8>, salt: []u8, params: Params) ![32]u8", desc: "Memory-hard password hashing with constant-time wipe on drop." }
+      ],
+      "raam/db-embed": [
+        { kind: "fn", sig: "open(path: Str, cfg: DbConfig) !Database", desc: "Opens or creates an ACID B+Tree SQL file with crash-safe WAL and optional XChaCha20 encryption." },
+        { kind: "fn", sig: "Database.query(sql: Str, args: []Value) !RowSet", desc: "Executes parameterized SQL queries with MVCC snapshot isolation." },
+        { kind: "fn", sig: "Database.vector_search(table: Str, vec: []f32, k: usize) ![]Hit", desc: "Runs embedded HNSW approximate nearest-neighbor search." }
+      ],
+      "raam/tensor": [
+        { kind: "type", sig: "Tensor<T>", desc: "Strided n-dimensional numeric array with zero-copy views and Arrow/DLPack interop." },
+        { kind: "fn", sig: "matmul(a: Tensor<f64>, b: Tensor<f64>) Tensor<f64>", desc: "Cache-blocked SIMD GEMM with strict_fp and opt-in fast_fp modes." },
+        { kind: "fn", sig: "svd(m: Tensor<f64>) !(Tensor<f64>, Tensor<f64>, Tensor<f64>)", desc: "Pure-native Singular Value Decomposition replacing LAPACK." }
+      ],
+      "raam/text-ui": [
+        { kind: "fn", sig: "load_font(bytes: []u8) !Font", desc: "Parses TTF/OTF/WOFF2 font tables with fuzz-hardened bounds checks." },
+        { kind: "fn", sig: "shape(font: Font, text: Str, opts: ShapeOpts) []GlyphRun", desc: "Runs OpenType GSUB/GPOS shaping for Devanagari conjuncts/matras, Indic scripts and Arabic RTL/BiDi." },
+        { kind: "fn", sig: "raster_sdf(font: Font, glyph_id: u32, size_px: f32) GlyphBitmap", desc: "Generates crisp SDF or grayscale glyph bitmaps into the atlas." }
+      ]
+    };
+
+    // =========================================================================
+    // ALIASES (Devanagari, Hinglish, Migration)
+    // =========================================================================
+    var ALIASES = {
+      "raam/text-ui": ["devnagri","devanagari","देवनागरी","hindi","हिन्दी","हिंदी","indic","sanskrit","marathi","urdu","arabic","rtl","bidi","harfbuzz","freetype","fribidi","font","ttf","otf","woff2","shaping","matra","conjunct"],
+      "raam/astro-jpl": ["nasa","jpl","de440","de441","de442","spice","naif","bsp","spk","sofa","erfa","iau","ephemeris","nasa wali","planet"],
+      "raam/astro-ephem": ["vsop87","elp2000","swisseph","swiss ephemeris","rahu","ketu","node","retrograde","ephemeris"],
+      "raam/astro-vedic": ["kundli","kundali","कुंडली","jyotish","ज्योतिष","panchang","पंचांग","jyotishi","horoscope","lahiri","kp","raman","drik","tithi","nakshatra","dasha","vimshottari","varga","d9","navamsa","ashtakavarga","gochar","muhurta","astrology"],
+      "raam/astro-western": ["zodiac","placidus","koch","synastry","natal","birth chart","astrology","western astrology","transit"],
+      "raam/astro-space": ["satellite","tle","sgp4","sdp4","eclipse","grahan","sunrise","moonrise","gaia","hipparcos","star"],
+      "raam/astro-chart-ui": ["chart","diamond chart","north indian","south indian","kundli chart","wheel chart"],
+      "raam/tensor": ["numpy","ndarray","blas","openblas","lapack","scipy","gemm","matrix","linalg","linear algebra","fft","svd","eigen","sparse"],
+      "raam/frame": ["pandas","polars","duckdb","dataframe","parquet","arrow","table","groupby","csv"],
+      "raam/db-embed": ["sqlite","sql","database","db","fts","bm25","vector","hnsw","sqlite-vec","wal","mvcc","acid"],
+      "raam/db-kv": ["rocksdb","lmdb","leveldb","sled","kv","key value","lsm"],
+      "raam/db-drivers": ["postgres","postgresql","libpq","mysql","mariadb","redis","valkey","clickhouse","mongodb","mongo"],
+      "raam/crypto": ["openssl","boringssl","libsodium","sha256","sha3","blake3","chacha","chacha20","aes","gcm","argon2","ed25519","x25519","x509","hash","encrypt"],
+      "raam/crypto-pqc": ["pqc","post quantum","kyber","dilithium","ml-kem","ml-dsa","slh-dsa","quantum safe"],
+      "raam/tls": ["ssl","https","tls13","tls 1.3","openssl","certificate","bogo","cert"],
+      "raam/http": ["curl","libcurl","fetch","server","router","rest","websocket","ws","sse","quic","http2","http3"],
+      "raam/codec": ["json","yyjson","toml","yaml","csv","xml","protobuf","cbor","msgpack","base64","serialize"],
+      "raam/compress": ["zlib","gzip","zstd","lz4","brotli","deflate","zip","tar","archive","unzip"],
+      "raam/ai-model": ["llama","llamacpp","llama.cpp","gguf","safetensors","onnx","llm","moe","local ai"],
+      "raam/ai-quant": ["quant","quantize","q4","q4_k","q8","trit","1.58","bitnet","fp16","bf16","fp8"],
+      "raam/ai-token": ["tokenizer","tiktoken","bpe","sentencepiece","wordpiece","token"],
+      "raam/ai-ops": ["transformer","attention","rope","rmsnorm","kvcache","kv cache","gbnf","grammar"],
+      "raam/ai-train": ["pytorch","torch","sklearn","scikit-learn","xgboost","gbdt","autograd","lora","train","ml"],
+      "raam/ai-guard": ["rag","firewall","injection","prompt","agent","ocr","asr","whisper","tts","speech","voice"],
+      "raam/q-core": ["quantum","qubit","gate","hadamard","cnot","bell","superposition"],
+      "raam/q-sim": ["quantum simulator","statevector","qiskit","cirq","stabilizer","clifford","noise"],
+      "raam/q-qasm": ["openqasm","qasm","qft","grover","vqe","qaoa","qec","surface code"],
+      "raam/q-viz": ["bloch","circuit diagram","qpu","ibm quantum","braket"],
+      "raam/rtc-core": ["webrtc","meeting","zoom","call","video call","sfu","rtp","srtp","dtls","livekit"],
+      "raam/rtc-ice": ["stun","turn","ice","nat"],
+      "raam/audio-dsp": ["aec","echo cancellation","noise suppression","agc","mic","screen share"],
+      "raam/collab-sync": ["crdt","yjs","automerge","whiteboard","collab","recording","captions"],
+      "raam/image": ["png","jpeg","jpg","webp","gif","svg","pillow","libpng","opencv","resize","image"],
+      "raam/audio": ["wav","flac","mp3","opus","ogg","vorbis","miniaudio","sndfile","sound","music"],
+      "raam/video": ["mp4","mkv","webm","ffmpeg","av1","vp8","movie","demux"],
+      "raam/window": ["sdl","sdl3","glfw","winit","window","ime","dpi","gamepad","tray"],
+      "raam/ui": ["siya","gui","imgui","egui","flutter","widget","desktop app","button","editor"],
+      "raam/office": ["pdf","excel","xlsx","word","docx","pptx","markdown","qr","barcode","print","invoice"],
+      "raam/web-sys": ["browser","wasm","dom","canvas","webgpu","indexeddb","frontend","website"],
+      "raam/mobile-kit": ["android","ios","apk","aab","ndk","jni","swift","mobile","phone","biometric"],
+      "raam/geo": ["gis","map","maps","geojson","wkt","shapefile","wgs84","mercator","mvt","vector tile"],
+      "raam/route": ["routing","osm","openstreetmap","navigation","directions","shortest path"],
+      "raam/finance": ["gst","tax","decimal","decimal128","ledger","accounting","erp","inr","rupee","lakh","crore"],
+      "raam/banking": ["upi","iso20022","swift","fix","payment","bank","fintech"],
+      "raam/gpu": ["vulkan","dx12","d3d12","metal","webgpu","wgpu","graphics","render","shader","3d"],
+      "raam/rsl": ["glsl","hlsl","wgsl","spirv","spir-v","dxil","msl","shader"],
+      "raam/geom": ["glm","vec3","mat4","quaternion","bvh","simplex","perlin","math3d"],
+      "raam/ecs": ["bevy","entity","component","system","game loop"],
+      "raam/physics": ["box2d","jolt","rapier","bullet","rigidbody","collision","navmesh","physics"],
+      "raam/game-assets": ["gltf","obj","tiled","ldtk","texture","rollback","netcode","multiplayer","cad"],
+      "raam/hal": ["kernel","os","hanuman","driver","mmio","dma","nvme","pcie","acpi","virtio","baremetal"],
+      "raam/iot": ["arduino","esp32","uart","serial","i2c","spi","can","modbus","ble","mqtt","coap","ota","firmware"],
+      "raam/mesh-dtn": ["lora","offline mesh","sneakernet","wifi direct","delay tolerant"],
+      "raam/robotics": ["ros","ros2","slam","imu","servo","motor","pid","drone","robot"],
+      "raam/wasm-rt": ["wasmtime","wasmer","plugin","bytecode","sandbox"],
+      "raam/vcs": ["git","libgit2","commit","packfile","diff","merge"],
+      "raam/cuda-sys": ["nvidia","cuda","cublas","cudnn","rocm","gpu training","ffi"],
+      "std/text": ["regex","re2","pcre","pcre2","utf8","unicode","grep","aho corasick"],
+      "std/collections": ["vec","hashmap","map","set","heap","btree","roaring","bitset"],
+      "std/async": ["tokio","libuv","asio","epoll","iocp","iouring","event loop","async"],
+      "std/sec": ["security","taint","secret","capability","sandbox","audit"],
+      "std/test": ["pytest","criterion","libfuzzer","bench","benchmark","fuzz","dudect"],
+      "core/alloc": ["malloc","jemalloc","arena","bump","slab","memory","allocator"],
+      "core/simd": ["avx","avx2","neon","sse","vectorize","intrinsics"],
+      "raam/auth": ["oauth","oauth2","oidc","passkey","webauthn","totp","mfa","jwt","paseto","tpm","keychain"],
+      "raam/cloud-proto": ["s3","kafka","rabbitmq","amqp","nats","raft","queue"],
+      "raam/rpc": ["grpc","openapi","swagger","graphql","rpc","stub"],
+      "raam/search": ["tantivy","lucene","elasticsearch","meilisearch","search"],
+      "raam/stats": ["matplotlib","plotly","statsmodels","regression","dsp","kalman","plot","chart"],
+      "raam/bio": ["fasta","fastq","vcf","bam","dna","genomics","chemistry","smiles","rdkit"],
+      "raam/math": ["libm","gmp","bigint","bigrat","ode","pde","autodiff","rng","pcg"],
+      "raam/net": ["tcp","udp","dns","socket","doh","ipv6","dtn"],
+      "raam/ssh": ["sftp","tunnel","scp","libssh2"]
+    };
+
+    // =========================================================================
+    // STATE & PREFERENCES
+    // =========================================================================
+    var DEFAULT_PREFS = { theme: "system", fuzzy: true, defaultTarget: "all", copyFormat: "cli" };
+    var prefs = Object.assign({}, DEFAULT_PREFS, loadJSON("raam_dev_prefs", {}));
+    var mqDark = null;
+    try { mqDark = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null; } catch (e) {}
+
+    var state = {
+      view: "home",
+      selectedPkg: null,
+      detailTab: "readme",
+      cat: "All",
+      status: "all",
+      target: prefs.defaultTarget || "all",
+      sort: "pts",
+      query: "",
+      publishMode: "dev",
+      sidebarOpen: false,
+      packagesShellMounted: false,
+      lastListScroll: 0,
+      kbIndex: -1,
+      isComposing: false,
+      saved: loadJSON("raam_dev_saved", {}),
+      likes: loadJSON("raam_dev_likes", {})
+    };
+    if (!isPlainObj(state.saved)) state.saved = {};
+    if (!isPlainObj(state.likes)) state.likes = {};
+
+    var navStack = [];
+    var currentHashStr = "#home";
+    var modalResetArmed = false;
+    var modalResetTimer = null;
+    var toastTimer = null;
+
+    var $main = document.getElementById("appMain");
+    var $settingsModal = document.getElementById("settingsModal");
+    var $settingsBody = document.getElementById("settingsBody");
+    var $infoModal = document.getElementById("infoModal");
+    var $infoTitle = document.getElementById("infoTitle");
+    var $infoBody = document.getElementById("infoBody");
+    var $importInput = document.getElementById("importWatchlistInput");
+
+    // =========================================================================
+    // THEME, COUNTS, CLIPBOARD & TOAST
+    // =========================================================================
+    function resolvedTheme() {
+      if (prefs.theme === "dark") return "dark";
+      if (prefs.theme === "light") return "light";
+      return (mqDark && mqDark.matches) ? "dark" : "light";
+    }
+    function applyTheme() {
+      var th = resolvedTheme();
+      document.documentElement.setAttribute("data-theme", th);
+      var btn = document.getElementById("themeQuickBtn");
+      if (btn) {
+        btn.innerHTML = th === "dark"
+          ? '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>'
+          : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
+      }
+    }
+    if (mqDark && typeof mqDark.addEventListener === "function") {
+      mqDark.addEventListener("change", function () { if (prefs.theme === "system") applyTheme(); });
+    }
+
+    function countMap(obj) {
+      var n = 0;
+      var keys = Object.keys(obj);
+      for (var i = 0; i < keys.length; i++) if (obj[keys[i]] && VALID_NAMES.has(keys[i])) n++;
+      return n;
+    }
+    function syncSavedBadges() {
+      var el = document.getElementById("navSavedCount");
+      if (el) el.textContent = String(countMap(state.saved));
+    }
+    function showToast(msg) {
+      var t = document.getElementById("toast");
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2200);
+    }
+    function copyText(text, label) {
+      var shortLabel = label || (text.length > 44 ? text.slice(0, 42) + "…" : text);
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (ok) { showToast("Copied: " + shortLabel); return; }
+      } catch (e) {}
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText(text).then(function () { showToast("Copied: " + shortLabel); }, function () { showToast("Copy manually"); });
+          return;
+        }
+      } catch (e2) {}
+      showToast("Copy blocked — select text manually");
+    }
+    function installSnippet(pkg) {
+      if (prefs.copyFormat === "toml") return '"' + pkg.name + '" = "' + pkg.ver.replace(/-.*/, "") + '"';
+      return "rpkg add " + pkg.name;
+    }
+
+    // =========================================================================
+    // SMART SEARCH ENGINE (Typos, Phonetic, Devanagari, Qualifiers)
+    // =========================================================================
+    function normText(s) {
+      var out = String(s || "").toLowerCase();
+      try { out = out.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").normalize("NFC"); } catch (e) {}
+      return out.replace(/[^a-z0-9\s\u0900-\u097f]+/g, " ").replace(/\s+/g, " ").trim();
+    }
+    function phoneticSkeleton(w) {
+      if (!/^[a-z]+$/.test(w) || w.length < 4) return w;
+      return w[0] + w.slice(1).replace(/[aeiouhwy]/g, "").replace(/(.)\1+/g, "$1");
+    }
+    function damerau(a, b) {
+      var la = a.length, lb = b.length;
+      if (Math.abs(la - lb) > 2) return 99;
+      if (a === b) return 0;
+      var dp = [], i, j;
+      for (i = 0; i <= la; i++) { dp[i] = []; for (j = 0; j <= lb; j++) dp[i][j] = 0; }
+      for (i = 0; i <= la; i++) dp[i][0] = i;
+      for (j = 0; j <= lb; j++) dp[0][j] = j;
+      for (i = 1; i <= la; i++) {
+        for (j = 1; j <= lb; j++) {
+          var cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          var val = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+          if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) val = Math.min(val, dp[i - 2][j - 2] + 1);
+          dp[i][j] = val;
+        }
+      }
+      return dp[la][lb];
+    }
+
+    var SEARCH_INDEX = PACKAGES.map(function (pkg) {
+      var aliasList = ALIASES[pkg.name] || [];
+      var nameNorm = normText(pkg.name);
+      var catNorm = normText(pkg.cat);
+      var descNorm = normText(pkg.desc);
+      var stdsNorm = normText(pkg.stds.join(" "));
+      var aliasNorms = aliasList.map(function (a) { return { raw: a, norm: normText(a) }; });
+      var wordSet = {}, skelSet = {};
+      var tokens = (nameNorm + " " + catNorm + " " + descNorm + " " + stdsNorm + " " + aliasNorms.map(function (a) { return a.norm; }).join(" ")).split(" ");
+      for (var i = 0; i < tokens.length; i++) {
+        var w = tokens[i];
+        if (!w) continue;
+        wordSet[w] = true;
+        var sk = phoneticSkeleton(w);
+        if (sk.length >= 3) skelSet[sk] = true;
+      }
+      return { pkg: pkg, nameNorm: nameNorm, catNorm: catNorm, descNorm: descNorm, stdsNorm: stdsNorm, aliasNorms: aliasNorms, words: Object.keys(wordSet), skels: skelSet };
+    });
+
+    function parseQuery(raw) {
+      var quals = { platform: null, cap: null, status: null, domain: null, minPts: null, liked: false, saved: false, ffi: false };
+      var parts = String(raw || "").trim().split(/\s+/), terms = [];
+      for (var i = 0; i < parts.length; i++) {
+        var p = parts[i];
+        if (!p) continue;
+        var m = p.match(/^([a-zA-Z_-]+):(.+)$/);
+        if (m) {
+          var k = m[1].toLowerCase(), v = m[2].toLowerCase();
+          if (k === "platform" || k === "target") { quals.platform = v; continue; }
+          if (k === "cap" || k === "capability") { quals.cap = v; continue; }
+          if (k === "status") { quals.status = v; continue; }
+          if (k === "domain" || k === "cat") { quals.domain = v; continue; }
+          if (k === "min-pts" || k === "pts") { var n = parseInt(v, 10); if (!isNaN(n)) quals.minPts = n; continue; }
+          if (k === "is" && v === "liked") { quals.liked = true; continue; }
+          if (k === "is" && v === "saved") { quals.saved = true; continue; }
+          if (k === "is" && v === "ffi") { quals.ffi = true; continue; }
+        }
+        var nt = normText(p);
+        if (nt) terms.push(nt);
+      }
+      return { quals: quals, terms: terms };
+    }
+
+    function scoreTerm(entry, term, useFuzzy) {
+      if (entry.nameNorm === term) return { score: 120, via: "" };
+      if (entry.nameNorm.indexOf(term) !== -1) return { score: 90, via: "" };
+      if (entry.stdsNorm.indexOf(term) !== -1) return { score: 70, via: "" };
+      if (entry.catNorm.indexOf(term) !== -1) return { score: 62, via: "" };
+      if (entry.descNorm.indexOf(term) !== -1) return { score: 54, via: "" };
+      for (var i = 0; i < entry.aliasNorms.length; i++) {
+        var an = entry.aliasNorms[i];
+        if (an.norm === term || (term.length >= 2 && an.norm.indexOf(term) !== -1)) return { score: 76, via: an.raw };
+      }
+      if (!useFuzzy || term.length < 3) return { score: 0, via: "" };
+      var tSkel = phoneticSkeleton(term);
+      if (tSkel.length >= 3 && entry.skels[tSkel]) return { score: 58, via: term + " (phonetic)" };
+      var maxDist = term.length >= 6 ? 2 : 1;
+      for (var j = 0; j < entry.words.length; j++) {
+        var w = entry.words[j];
+        if (w.length >= 3 && damerau(term, w) <= maxDist) return { score: 44, via: w };
+      }
+      return { score: 0, via: "" };
+    }
+
+    function filterAndRank() {
+      var parsed = parseQuery(state.query);
+      var q = parsed.quals, terms = parsed.terms, out = [];
+      for (var i = 0; i < SEARCH_INDEX.length; i++) {
+        var entry = SEARCH_INDEX[i], pkg = entry.pkg;
+        if (state.cat !== "All" && pkg.cat !== state.cat) continue;
+        if (state.status === "liked") { if (!state.likes[pkg.name]) continue; }
+        else if (state.status === "saved") { if (!state.saved[pkg.name]) continue; }
+        else if (state.status === "ffi") { if (!pkg.ffi) continue; }
+        else if (state.status !== "all" && pkg.status !== state.status) continue;
+        if (state.target !== "all" && pkg.targets.indexOf(state.target) === -1) continue;
+        if (q.platform && pkg.targets.indexOf(q.platform) === -1) continue;
+        if (q.cap && pkg.cap.toLowerCase() !== q.cap) continue;
+        if (q.status && pkg.status !== q.status) continue;
+        if (q.domain && normText(pkg.cat).indexOf(normText(q.domain)) === -1) continue;
+        if (q.minPts !== null && pkg.pts < q.minPts) continue;
+        if (q.liked && !state.likes[pkg.name]) continue;
+        if (q.saved && !state.saved[pkg.name]) continue;
+        if (q.ffi && !pkg.ffi) continue;
+
+        var totalScore = 0, via = "", ok = true;
+        for (var j = 0; j < terms.length; j++) {
+          var res = scoreTerm(entry, terms[j], prefs.fuzzy);
+          if (res.score <= 0) { ok = false; break; }
+          totalScore += res.score;
+          if (!via && res.via) via = res.via;
+        }
+        if (!ok) continue;
+        out.push({ pkg: pkg, score: totalScore, via: via });
+      }
+      out.sort(function (a, b) {
+        if (terms.length && b.score !== a.score) return b.score - a.score;
+        if (state.sort === "likes") {
+          var la = state.likes[a.pkg.name] ? 1 : 0, lb = state.likes[b.pkg.name] ? 1 : 0;
+          if (lb !== la) return lb - la;
+          return b.pkg.pts - a.pkg.pts;
+        }
+        if (state.sort === "name") return a.pkg.name.localeCompare(b.pkg.name);
+        if (state.sort === "wave") return a.pkg.wave - b.pkg.wave || b.pkg.pts - a.pkg.pts;
+        if (state.sort === "status") return STATUS_META[a.pkg.status].rank - STATUS_META[b.pkg.status].rank || b.pkg.pts - a.pkg.pts;
+        return b.pkg.pts - a.pkg.pts || a.pkg.name.localeCompare(b.pkg.name);
+      });
+      return out;
+    }
+
+    function getSuggestions(raw) {
+      var parsed = parseQuery(raw);
+      if (!parsed.terms.length) return [];
+      var scored = [];
+      for (var i = 0; i < SEARCH_INDEX.length; i++) {
+        var entry = SEARCH_INDEX[i], best = 0;
+        for (var j = 0; j < parsed.terms.length; j++) best += scoreTerm(entry, parsed.terms[j], true).score;
+        if (best > 0) scored.push({ name: entry.pkg.name, score: best });
+      }
+      scored.sort(function (a, b) { return b.score - a.score; });
+      return scored.slice(0, 4).map(function (x) { return x.name; });
+    }
+
+    // =========================================================================
+    // ROUTING & NAVIGATION
+    // =========================================================================
+    function buildHash() {
+      if (state.view === "detail" && state.selectedPkg) {
+        var suffix = state.detailTab && state.detailTab !== "readme" ? "?tab=" + encodeURIComponent(state.detailTab) : "";
+        return "#pkg/" + encodeURIComponent(state.selectedPkg.name) + suffix;
+      }
+      if (state.view === "home") return "#home";
+      if (state.view === "std") return "#std";
+      if (state.view === "roadmap") return "#roadmap";
+      if (state.view === "saved") return "#saved";
+      if (state.view === "publish") return "#publish";
+      var params = [];
+      if (state.cat !== "All") params.push("cat=" + encodeURIComponent(state.cat));
+      if (state.status !== "all") params.push("status=" + encodeURIComponent(state.status));
+      if (state.target !== "all") params.push("target=" + encodeURIComponent(state.target));
+      if (state.query) params.push("q=" + encodeURIComponent(state.query));
+      return "#packages" + (params.length ? "?" + params.join("&") : "");
+    }
+
+    function applyHash(rawHash) {
+      var clean = String(rawHash || "#home").replace(/^#/, "");
+      var qi = clean.indexOf("?");
+      var path = qi >= 0 ? clean.slice(0, qi) : clean;
+      var qstr = qi >= 0 ? clean.slice(qi + 1) : "";
+      var sp = null;
+      try { sp = new URLSearchParams(qstr); } catch (e) {}
+
+      if (!path || path === "home") { state.view = "home"; state.selectedPkg = null; return; }
+      if (path.indexOf("pkg/") === 0) {
+        var dec = path.slice(4);
+        try { dec = decodeURIComponent(dec); } catch (e) {}
+        var found = PKG_MAP[dec];
+        if (found) {
+          state.view = "detail";
+          state.selectedPkg = found;
+          var t = sp ? sp.get("tab") : null;
+          var valid = ["readme","changelog","example","installing","versions","scores","api","security"];
+          state.detailTab = (t && valid.indexOf(t) !== -1) ? t : "readme";
+          return;
+        }
+      }
+      if (path === "std" || path === "roadmap" || path === "saved" || path === "publish") {
+        state.view = path; state.selectedPkg = null; return;
+      }
+      state.view = "packages";
+      state.selectedPkg = null;
+      if (sp) {
+        if (sp.has("cat")) state.cat = sp.get("cat") || "All";
+        if (sp.has("status")) state.status = sp.get("status") || "all";
+        if (sp.has("target")) state.target = sp.get("target") || "all";
+        if (sp.has("q")) state.query = sp.get("q") || "";
+      }
+    }
+
+    function pushRoute(newHash, replace) {
+      if (!replace && currentHashStr && currentHashStr !== newHash) {
+        navStack.push(currentHashStr);
+        if (navStack.length > 40) navStack.shift();
+      }
+      currentHashStr = newHash;
+      safeSetHash(newHash, !!replace);
+      if (!replace) renderCurrentView(false);
+    }
+
+    function goBack() {
+      while (navStack.length) {
+        var prev = navStack.pop();
+        if (prev && prev !== currentHashStr) {
+          currentHashStr = prev;
+          safeSetHash(prev, true);
+          applyHash(prev);
+          renderCurrentView(state.view === "packages");
+          return;
+        }
+      }
+      state.view = "home";
+      state.selectedPkg = null;
+      currentHashStr = "#home";
+      safeSetHash("#home", true);
+      renderCurrentView(false);
+    }
+
+    function goHome() {
+      state.selectedPkg = null;
+      state.view = "home";
+      pushRoute("#home", false);
+    }
+
+    function goBrowse(opts) {
+      var o = opts || {};
+      state.selectedPkg = null;
+      state.cat = o.cat !== undefined ? o.cat : "All";
+      state.status = o.status !== undefined ? o.status : "all";
+      state.target = o.target !== undefined ? o.target : (prefs.defaultTarget || "all");
+      state.query = o.query !== undefined ? o.query : "";
+      state.view = "packages";
+      pushRoute(buildHash(), false);
+      if (o.focusSearch) {
+        setTimeout(function () {
+          var si = document.getElementById("browseSearchInput");
+          if (si) { si.focus(); var len = si.value.length; try { si.setSelectionRange(len, len); } catch (e) {} }
+        }, 0);
+      }
+    }
+
+    function openPackage(name, tab) {
+      var found = PKG_MAP[name];
+      if (!found) return;
+      if (state.view === "packages") state.lastListScroll = getScrollY();
+      state.selectedPkg = found;
+      state.detailTab = tab || "readme";
+      state.view = "detail";
+      pushRoute(buildHash(), false);
+    }
+
+    window.addEventListener("hashchange", function () {
+      var h = getSafeHash();
+      if (h === currentHashStr) return;
+      currentHashStr = h;
+      applyHash(h);
+      renderCurrentView(state.view === "packages");
+    });
+
+    function updateHeaderNav() {
+      var btns = document.querySelectorAll(".header-nav .nav-btn");
+      for (var i = 0; i < btns.length; i++) {
+        var nav = btns[i].getAttribute("data-nav");
+        var active = (nav === state.view) || (nav === "packages" && state.view === "detail");
+        btns[i].classList.toggle("active", active);
+      }
+    }
+
+    // =========================================================================
+    // REUSABLE UI FRAGMENTS
+    // =========================================================================
+    function capsuleHtml(label, values, extraClass) {
+      var inner = typeof values === "string" ? esc(values) : values.map(esc).join("</span><span>");
+      return '<span class="capsule-group' + (extraClass ? " " + extraClass : "") + '">' +
+        '<span class="capsule-lbl">' + esc(label) + '</span>' +
+        '<span class="capsule-vals"><span>' + inner + '</span></span>' +
+      '</span>';
+    }
+
+    function curatedCardHtml(pkg) {
+      var st = STATUS_META[pkg.status];
+      return '<div class="curated-card" data-open="' + esc(pkg.name) + '" role="button" tabindex="0">' +
+        '<div class="cc-top">' +
+          '<span class="cc-name">' + esc(pkg.name) + '</span>' +
+          '<span class="cc-pts' + (pkg.pts >= 140 ? " high" : "") + '">' + pkg.pts + ' pts</span>' +
+        '</div>' +
+        '<p class="cc-desc">' + esc(pkg.desc) + '</p>' +
+        '<div class="cc-foot">' +
+          '<span class="verified-inline">' + shieldSvg(12) + ' ' + esc(pkg.publisher) + '</span>' +
+          '<span class="status-dot-label"><span class="s-dot ' + st.dot + '"></span>' + esc(st.label) + '</span>' +
+        '</div>' +
+      '</div>';
+    }
+
+    function pkgRowHtml(pkg, via) {
+      var st = STATUS_META[pkg.status];
+      var liked = !!state.likes[pkg.name];
+      var saved = !!state.saved[pkg.name];
+      var snippet = installSnippet(pkg);
+      var viaHtml = via ? '<span class="via-tag">via: ' + esc(via) + '</span>' : '';
+
+      return '<article class="pkg-row" data-open="' + esc(pkg.name) + '">' +
+        '<div class="row-grid">' +
+          '<div>' +
+            '<div class="row-title-line">' +
+              '<button class="pkg-name-btn" type="button" data-open="' + esc(pkg.name) + '">' + esc(pkg.name) + '</button>' +
+              viaHtml +
+            '</div>' +
+            '<p class="pkg-desc">' + esc(pkg.desc) + '</p>' +
+            '<div class="row-meta-text">' +
+              '<span class="mono">' + esc(pkg.ver) + '</span>' +
+              '<span class="meta-sep">·</span>' +
+              '<span class="status-dot-label"><span class="s-dot ' + st.dot + '"></span>' + esc(st.label) + '</span>' +
+              '<span class="meta-sep">·</span>' +
+              '<span class="verified-inline">' + shieldSvg(13) + ' ' + esc(pkg.publisher) + '</span>' +
+              '<span class="meta-sep">·</span>' +
+              '<span>Wave ' + pkg.wave + '</span>' +
+            '</div>' +
+            '<div class="row-capsules-line">' +
+              '<div class="capsules-wrap">' +
+                capsuleHtml("Target", pkg.targets) +
+                capsuleHtml("Cap", pkg.cap === "none" ? "none" : pkg.cap) +
+                (pkg.ffi ? capsuleHtml("ABI", "FFI Bridge", "capsule-ffi") : "") +
+              '</div>' +
+              '<div class="quiet-actions">' +
+                '<button class="quiet-btn" type="button" data-copy="' + esc(snippet) + '" title="Copy ' + esc(snippet) + '">' + copySvg(12) + ' Copy</button>' +
+                '<button class="quiet-btn' + (saved ? " active" : "") + '" type="button" data-save="' + esc(pkg.name) + '">' + starSvg(saved, 12) + (saved ? " Saved" : " Save") + '</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="metrics-3">' +
+            '<button class="metric-cell' + (liked ? " liked" : "") + '" type="button" data-like="' + esc(pkg.name) + '" title="Like this package">' +
+              '<span class="m-val">' + thumbSvg(liked, 14) + '<span>' + (liked ? "1" : "0") + '</span></span>' +
+              '<span class="m-lbl">likes</span>' +
+            '</button>' +
+            '<button class="metric-cell" type="button" data-open="' + esc(pkg.name) + '" data-open-tab="scores" title="View readiness score">' +
+              '<span class="m-val' + (pkg.pts >= 140 ? " pts-high" : "") + '">' + pkg.pts + '</span>' +
+              '<span class="m-lbl">points</span>' +
+            '</button>' +
+            '<div class="metric-cell" title="Stage 2 download tracking pending">' +
+              '<span class="m-val muted">—</span>' +
+              '<span class="m-lbl">downloads</span>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</article>';
+    }
+
+    // Weekly Downloads SVG Chart — Honest Real Data Only (Zero Fake Spikes)
+    function buildWeeklyChartHtml(pkg) {
+      var isCore = pkg.status === "core";
+      var W = 248, H = 116;
+      var padLeft = 28, padRight = 6, padTop = 12, padBot = 22;
+      var plotW = W - padLeft - padRight;
+      var baseY = (H - padBot).toFixed(1);
+      var midY = (padTop + (H - padTop - padBot) / 2).toFixed(1);
+
+      var gridSvg =
+        '<line x1="' + padLeft + '" y1="' + padTop + '" x2="' + (W - padRight) + '" y2="' + padTop + '" stroke="var(--border)" stroke-opacity="0.6" stroke-dasharray="2 3" stroke-width="0.9"></line>' +
+        '<line x1="' + padLeft + '" y1="' + midY + '" x2="' + (W - padRight) + '" y2="' + midY + '" stroke="var(--border)" stroke-opacity="0.6" stroke-dasharray="2 3" stroke-width="0.9"></line>' +
+        '<line x1="' + padLeft + '" y1="' + baseY + '" x2="' + (W - padRight) + '" y2="' + baseY + '" stroke="var(--border-strong)" stroke-opacity="0.85" stroke-width="1"></line>' +
+        '<text x="' + (padLeft - 6) + '" y="' + (padTop + 3) + '" text-anchor="end" class="dl-axis-label">—</text>' +
+        '<text x="' + (padLeft - 6) + '" y="' + (parseFloat(midY) + 3).toFixed(1) + '" text-anchor="end" class="dl-axis-label">—</text>' +
+        '<text x="' + (padLeft - 6) + '" y="' + (H - padBot + 3) + '" text-anchor="end" class="dl-axis-label">0</text>' +
+        '<text x="' + padLeft + '" y="' + (H - 5) + '" text-anchor="start" class="dl-axis-label">Jan</text>' +
+        '<text x="' + (padLeft + plotW / 2).toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle" class="dl-axis-label">Jun</text>' +
+        '<text x="' + (W - padRight) + '" y="' + (H - 5) + '" text-anchor="end" class="dl-axis-label">Dec</text>';
+
+      var dataLine = '<line x1="' + padLeft + '" y1="' + baseY + '" x2="' + (W - padRight) + '" y2="' + baseY + '" stroke="' + (isCore ? "var(--core)" : "var(--text-4)") + '" stroke-width="1.5" stroke-dasharray="' + (isCore ? "none" : "3 3") + '"></line>';
+      var centerLabel = '<text x="' + (padLeft + plotW / 2).toFixed(1) + '" y="' + midY + '" text-anchor="middle" class="dl-axis-label" style="font-size:10px;opacity:0.9;">' + (isCore ? "Bundled offline with ramc" : "No release downloads yet") + '</text>';
+
+      var note = isCore
+        ? "Ships inside the compiler binary — zero separate registry downloads."
+        : "Real weekly spike/drop chart activates when Stage 2 tarballs go live.";
+
+      return '<div class="dl-chart-box" id="dlChartBox">' +
+        '<div class="dl-chart-header">' +
+          '<span class="dl-chart-date">Weekly Downloads</span>' +
+          '<span class="dl-chart-peak">' + (isCore ? "Bundled" : "0 · Pending") + '</span>' +
+        '</div>' +
+        '<svg class="dl-chart-svg" viewBox="0 0 ' + W + ' ' + H + '" aria-label="Weekly downloads chart">' +
+          gridSvg +
+          dataLine +
+          centerLabel +
+        '</svg>' +
+        '<div class="dl-chart-note">' + note + '</div>' +
+      '</div>';
+    }
+
+    function buildExample(pkg) {
+      var mod = (pkg.name.split("/")[1] || "pkg").replace(/-/g, "_");
+      if (pkg.name === "raam/astro-jpl") {
+        return 'import "raam/astro-jpl"\n\nfn main() !Error {\n  let eph = try jpl.open_de440("data/de440.bsp")\n  let jd  = jpl.julian_day(2026, 12, 20, 6.5) // UT\n  let pos = eph.geocentric(jpl.MOON, jd)\n  io.println("Moon lon (deg): " + fmt.fixed(pos.lon_deg, 6))\n}';
+      }
+      if (pkg.name === "raam/astro-vedic") {
+        return 'import "raam/astro-vedic"\n\nfn main() !Error {\n  let cfg = vedic.Config { ayanamsa: .Lahiri, node: .True }\n  let p   = try vedic.panchang(2026, 12, 20, 27.1767, 78.0081, cfg)\n  io.println("Tithi: " + p.tithi.name + " · Nakshatra: " + p.nakshatra.name)\n}';
+      }
+      if (pkg.name === "raam/crypto") {
+        return 'import "raam/crypto"\n\nfn main() {\n  let digest = crypto.blake3_hex("raam-zero-crutch")\n  io.println("BLAKE3: " + digest)\n}';
+      }
+      if (pkg.name === "raam/tensor") {
+        return 'import "raam/tensor"\n\nfn main() {\n  let a = tensor.zeros_f64([512, 512])\n  let b = tensor.ones_f64([512, 512])\n  let c = tensor.matmul(a, b) // SIMD cache-blocked GEMM\n  io.println("shape: " + c.shape_str())\n}';
+      }
+      return 'import "' + pkg.name + '"\n\n// Preview API sketch targeting ' + pkg.ver + '\nfn main() !Error {\n  let ctx = ' + mod + '.default_config()\n  io.println("Ready: ' + pkg.name + ' (" + ctx.status_str() + ")")\n}';
+    }
+
+    // =========================================================================
+    // RENDER: HOME (Airy pub.dev Curated Showcase)
+    // =========================================================================
+    function renderHome() {
+      var corePick = ["core/alloc", "std/collections", "std/sec", "std/async"].map(function (n) { return PKG_MAP[n]; });
+      var activeDev = PACKAGES.filter(function (p) { return p.status === "dev"; }).slice(0, 6);
+      var topPts = PACKAGES.slice().sort(function (a, b) { return b.pts - a.pts || a.name.localeCompare(b.name); }).filter(function (p) { return p.status !== "core"; }).slice(0, 6);
+      var featCats = [
+        "Astronomy & Astrology", "AI & ML", "Security & Crypto", "Web & Cloud",
+        "Databases & Search", "Quantum", "Meetings & Realtime", "Games & 3D"
+      ];
+      var catCounts = {};
+      for (var i = 0; i < PACKAGES.length; i++) catCounts[PACKAGES[i].cat] = (catCounts[PACKAGES[i].cat] || 0) + 1;
+      var domainHtml = featCats.map(function (c) {
+        return '<button class="domain-card" type="button" data-open-cat="' + esc(c) + '"><strong>' + esc(c) + '</strong><span>' + (catCounts[c] || 0) + ' packages</span></button>';
+      }).join("");
+
+      $main.innerHTML =
+        '<section class="home-hero" style="padding:56px 0 48px;">' +
+          '<div class="container home-hero-inner">' +
+            '<div class="hero-eyebrow"><span class="dot"></span> In Development · Preview Registry</div>' +
+            '<div class="search-shell">' +
+              '<span class="search-icon">' + searchSvg() + '</span>' +
+              '<input id="homeSearchInput" class="search-input" type="search" autocomplete="off" spellcheck="false" placeholder="Search packages" aria-label="Search Raam packages" />' +
+              '<span class="search-kbd" aria-hidden="true">/</span>' +
+            '</div>' +
+            '<p style="margin:14px 0 0;font-size:13px;color:var(--text-3);">The official package catalog for Raam — currently in active development (<button class="hint-link" type="button" data-nav="roadmap">9.6.1–9.6.9</button>).</p>' +
+          '</div>' +
+        '</section>' +
+
+        '<section class="home-section">' +
+          '<div class="container">' +
+            '<div class="sec-head">' +
+              '<div><h2>Core &amp; Bundled</h2><p>Ships offline with <code class="mono">ramc</code> — zero external downloads, zero <code class="mono">libc</code> crutch.</p></div>' +
+              '<button class="view-all-btn" type="button" data-nav="std">View all 8 →</button>' +
+            '</div>' +
+            '<div class="card-grid-2">' + corePick.map(curatedCardHtml).join("") + '</div>' +
+          '</div>' +
+        '</section>' +
+
+        '<section class="home-section alt">' +
+          '<div class="container">' +
+            '<div class="sec-head">' +
+              '<div><h2>In Active Development</h2><p>Wave 1 &amp; 2 native packages currently progressing toward Stage 2 release.</p></div>' +
+              '<button class="view-all-btn" type="button" data-browse-status="dev">View all →</button>' +
+            '</div>' +
+            '<div class="card-grid-3">' + activeDev.map(curatedCardHtml).join("") + '</div>' +
+          '</div>' +
+        '</section>' +
+
+        '<section class="home-section">' +
+          '<div class="container">' +
+            '<div class="sec-head">' +
+              '<div><h2>Explore by Domain</h2><p>From NASA JPL ephemeris &amp; Vedic astrology to local AI, WebRTC, and bare-metal OS tooling.</p></div>' +
+              '<button class="view-all-btn" type="button" data-nav="packages">Browse all ' + PACKAGES.length + ' →</button>' +
+            '</div>' +
+            '<div class="card-grid-4">' + domainHtml + '</div>' +
+          '</div>' +
+        '</section>' +
+
+        '<section class="home-section alt">' +
+          '<div class="container">' +
+            '<div class="sec-head">' +
+              '<div><h2>Highest Readiness Score</h2><p>Scored objectively out of 160 across spec, target portability, capabilities, KAT vectors, and docs.</p></div>' +
+              '<button class="view-all-btn" type="button" data-nav="packages">See full catalog →</button>' +
+            '</div>' +
+            '<div class="card-grid-3">' + topPts.map(curatedCardHtml).join("") + '</div>' +
+          '</div>' +
+        '</section>';
+
+      var $hs = document.getElementById("homeSearchInput");
+      if ($hs) {
+        $hs.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" && $hs.value.trim()) {
+            e.preventDefault();
+            goBrowse({ query: $hs.value.trim(), cat: "All", status: "all", focusSearch: true });
+          }
+        });
+        $hs.addEventListener("input", function () {
+          if (!state.isComposing && $hs.value.trim().length >= 2) {
+            goBrowse({ query: $hs.value, cat: "All", status: "all", focusSearch: true });
+          }
+        });
+        $hs.addEventListener("compositionstart", function () { state.isComposing = true; });
+        $hs.addEventListener("compositionend", function () {
+          state.isComposing = false;
+          if ($hs.value.trim()) goBrowse({ query: $hs.value.trim(), cat: "All", status: "all", focusSearch: true });
+        });
+      }
+    }
+
+    // =========================================================================
+    // RENDER: PACKAGES CATALOG (Airy Browse Page)
+    // =========================================================================
+    function renderPackagesShell() {
+      state.packagesShellMounted = true;
+      $main.innerHTML =
+        '<div class="browse-bar">' +
+          '<div class="container">' +
+            '<div class="search-shell search-shell-left">' +
+              '<span class="search-icon">' + searchSvg() + '</span>' +
+              '<input id="browseSearchInput" class="search-input search-input-compact" type="search" autocomplete="off" spellcheck="false" placeholder="Search packages, typos, aliases, or qualifiers (cap:none, platform:wasm32)…" aria-label="Search packages" />' +
+              '<button id="searchClear" class="search-clear" type="button" aria-label="Clear search">×</button>' +
+              '<span class="search-kbd" aria-hidden="true">/</span>' +
+            '</div>' +
+            '<div class="browse-note">Search tolerates typos &amp; Hindi/Hinglish aliases · <code class="mono">rpkg add</code> requires exact names to stop typosquatting · Live download counts begin in Stage 2.</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="container catalog-layout">' +
+          '<div class="mobile-filter-bar">' +
+            '<button class="mobile-filter-btn" id="mobileFilterToggle" type="button" aria-expanded="' + (state.sidebarOpen ? "true" : "false") + '">' +
+              'Filters · <span id="mobileFilterToggleText">' + (state.sidebarOpen ? "Hide" : "Show") + '</span>' +
+            '</button>' +
+          '</div>' +
+          '<aside class="sidebar' + (state.sidebarOpen ? " open" : "") + '" id="sidebarWrap" aria-label="Catalog filters"></aside>' +
+          '<section aria-label="Package results">' +
+            '<div class="results-head">' +
+              '<div class="results-summary" id="resultsSummary"></div>' +
+              '<label class="sort-wrap">Sort' +
+                '<select id="sortSelect" class="sort-select">' +
+                  '<option value="pts">Readiness points</option>' +
+                  '<option value="likes">Most liked</option>' +
+                  '<option value="wave">Wave (1→4)</option>' +
+                  '<option value="status">Status</option>' +
+                  '<option value="name">Name (A–Z)</option>' +
+                '</select>' +
+              '</label>' +
+            '</div>' +
+            '<div class="pkg-list" id="pkgListWrap"></div>' +
+          '</section>' +
+        '</div>';
+
+      var $input = document.getElementById("browseSearchInput");
+      var $clear = document.getElementById("searchClear");
+      var $sort = document.getElementById("sortSelect");
+      var timer = null;
+
+      if ($sort) $sort.value = state.sort;
+      if ($input) {
+        $input.value = state.query;
+        if ($clear) $clear.classList.toggle("show", !!state.query);
+        var apply = function () {
+          state.query = $input.value;
+          state.kbIndex = -1;
+          if ($clear) $clear.classList.toggle("show", !!state.query);
+          pushRoute(buildHash(), true);
+          updateCatalogUI(false);
+        };
+        $input.addEventListener("compositionstart", function () { state.isComposing = true; });
+        $input.addEventListener("compositionend", function () { state.isComposing = false; apply(); });
+        $input.addEventListener("input", function () {
+          if ($clear) $clear.classList.toggle("show", !!$input.value);
+          if (state.isComposing) return;
+          clearTimeout(timer);
+          timer = setTimeout(apply, 75);
+        });
+        $input.addEventListener("keydown", function (e) {
+          var rows = Array.prototype.slice.call(document.querySelectorAll("#pkgListWrap .pkg-row"));
+          if (e.key === "ArrowDown" && rows.length) {
+            e.preventDefault();
+            state.kbIndex = (state.kbIndex + 1) % rows.length;
+            rows.forEach(function (r, idx) { r.classList.toggle("kb-focus", idx === state.kbIndex); });
+            if (rows[state.kbIndex].scrollIntoView) rows[state.kbIndex].scrollIntoView({ block: "nearest" });
+          } else if (e.key === "ArrowUp" && rows.length) {
+            e.preventDefault();
+            state.kbIndex = state.kbIndex <= 0 ? rows.length - 1 : state.kbIndex - 1;
+            rows.forEach(function (r, idx) { r.classList.toggle("kb-focus", idx === state.kbIndex); });
+            if (rows[state.kbIndex].scrollIntoView) rows[state.kbIndex].scrollIntoView({ block: "nearest" });
+          } else if (e.key === "Enter" && rows.length) {
+            var target = rows[state.kbIndex >= 0 ? state.kbIndex : 0];
+            var openName = target ? target.getAttribute("data-open") : null;
+            if (openName) { e.preventDefault(); openPackage(openName); }
+          }
+        });
+      }
+      if ($clear && $input) {
+        $clear.addEventListener("click", function () {
+          $input.value = "";
+          state.query = "";
+          $clear.classList.remove("show");
+          pushRoute(buildHash(), true);
+          updateCatalogUI(false);
+          $input.focus();
+        });
+      }
+      onId("sortSelect", "change", function (e) { state.sort = e.target.value; updateCatalogUI(false); });
+      onId("mobileFilterToggle", "click", function () {
+        state.sidebarOpen = !state.sidebarOpen;
+        var sb = document.getElementById("sidebarWrap");
+        if (sb) sb.classList.toggle("open", state.sidebarOpen);
+        var tb = document.getElementById("mobileFilterToggle");
+        if (tb) tb.setAttribute("aria-expanded", String(state.sidebarOpen));
+        var tt = document.getElementById("mobileFilterToggleText");
+        if (tt) tt.textContent = state.sidebarOpen ? "Hide" : "Show";
+      });
+      onId("sidebarWrap", "click", function (e) {
+        var stBtn = e.target.closest("[data-status]");
+        if (stBtn) { state.status = stBtn.getAttribute("data-status"); pushRoute(buildHash(), true); updateCatalogUI(false); return; }
+        var catBtn = e.target.closest("[data-cat]");
+        if (catBtn) { state.cat = catBtn.getAttribute("data-cat"); pushRoute(buildHash(), true); updateCatalogUI(false); return; }
+        var tgtBtn = e.target.closest("[data-target]");
+        if (tgtBtn) { state.target = tgtBtn.getAttribute("data-target"); pushRoute(buildHash(), true); updateCatalogUI(false); }
+      });
+    }
+
+    function renderSidebar() {
+      var sb = document.getElementById("sidebarWrap");
+      if (!sb) return;
+      var cStatus = { core: 0, dev: 0, spec: 0, planned: 0, ffi: 0 }, cCat = {}, i;
+      for (i = 0; i < PACKAGES.length; i++) {
+        var p = PACKAGES[i];
+        cStatus[p.status] = (cStatus[p.status] || 0) + 1;
+        if (p.ffi) cStatus.ffi++;
+        cCat[p.cat] = (cCat[p.cat] || 0) + 1;
+      }
+      var statusItems = [
+        ["all", "All packages", PACKAGES.length],
+        ["core", "Core · Bundled", cStatus.core],
+        ["dev", "In Active Dev", cStatus.dev],
+        ["spec", "Spec Ready", cStatus.spec],
+        ["planned", "Planned", cStatus.planned],
+        ["ffi", "FFI Bridges", cStatus.ffi],
+        ["liked", "Liked by you", countMap(state.likes)],
+        ["saved", "Saved watchlist", countMap(state.saved)]
+      ];
+      var html = '<div class="sb-section"><div class="sb-title">Status</div>';
+      for (i = 0; i < statusItems.length; i++) {
+        var si = statusItems[i];
+        html += '<button class="sb-btn' + (state.status === si[0] ? " active" : "") + '" type="button" data-status="' + si[0] + '"><span class="sb-label">' + esc(si[1]) + '</span><span class="sb-count">' + si[2] + '</span></button>';
+      }
+      html += '</div><div class="sb-section"><div class="sb-title">Target</div><div class="target-pills">';
+      var tgts = ["all"].concat(TARGETS);
+      for (i = 0; i < tgts.length; i++) {
+        html += '<button class="t-pill' + (state.target === tgts[i] ? " active" : "") + '" type="button" data-target="' + tgts[i] + '">' + tgts[i] + '</button>';
+      }
+      html += '</div></div><div class="sb-section"><div class="sb-title">Categories</div>';
+      html += '<button class="sb-btn' + (state.cat === "All" ? " active" : "") + '" type="button" data-cat="All"><span class="sb-label">All categories</span><span class="sb-count">' + PACKAGES.length + '</span></button>';
+      for (i = 0; i < CATEGORIES.length; i++) {
+        html += '<button class="sb-btn' + (state.cat === CATEGORIES[i] ? " active" : "") + '" type="button" data-cat="' + esc(CATEGORIES[i]) + '"><span class="sb-label">' + esc(CATEGORIES[i]) + '</span><span class="sb-count">' + (cCat[CATEGORIES[i]] || 0) + '</span></button>';
+      }
+      sb.innerHTML = html + '</div>';
+    }
+
+    function updateCatalogUI(syncInput) {
+      renderSidebar();
+      if (syncInput) {
+        var si = document.getElementById("browseSearchInput");
+        var sc = document.getElementById("searchClear");
+        if (si) si.value = state.query;
+        if (sc) sc.classList.toggle("show", !!state.query);
+      }
+      var results = filterAndRank();
+      var hasFilters = state.cat !== "All" || state.status !== "all" || state.target !== "all" || !!state.query;
+      var $sum = document.getElementById("resultsSummary");
+      if ($sum) {
+        var stLbl = state.status === "liked" ? "Liked by you" : state.status === "saved" ? "Saved watchlist" : state.status === "ffi" ? "FFI Bridges" : (STATUS_META[state.status] ? STATUS_META[state.status].label : "");
+        $sum.innerHTML =
+          'Showing <strong>' + results.length + '</strong> of ' + PACKAGES.length + ' packages' +
+          (state.cat !== "All" ? ' in <strong>' + esc(state.cat) + '</strong>' : '') +
+          (state.status !== "all" ? ' · <strong>' + esc(stLbl) + '</strong>' : '') +
+          (state.target !== "all" ? ' · <span class="mono">' + esc(state.target) + '</span>' : '') +
+          (hasFilters ? ' <button class="clear-inline" id="clearAllBtn" type="button">Clear</button>' : '');
+        onId("clearAllBtn", "click", function () {
+          state.cat = "All"; state.status = "all"; state.target = "all"; state.query = "";
+          pushRoute(buildHash(), true);
+          updateCatalogUI(true);
+        });
+      }
+      var $list = document.getElementById("pkgListWrap");
+      if (!$list) return;
+      if (!results.length) {
+        var dym = getSuggestions(state.query);
+        var dymHtml = dym.length ? '<div class="dym-wrap"><span style="font-size:13px;color:var(--text-3);">Did you mean:</span>' + dym.map(function (n) { return '<button class="hint-link" type="button" data-open="' + esc(n) + '">' + esc(n) + '</button>'; }).join("") + '</div>' : '';
+        $list.innerHTML = '<div class="empty-state"><h3>No matching packages</h3><p>Try a simpler term, enable Smart Search in Preferences, or clear filters.</p>' + dymHtml + '</div>';
+        return;
+      }
+      $list.innerHTML = results.map(function (r) { return pkgRowHtml(r.pkg, r.via); }).join("");
+    }
+
+    // =========================================================================
+    // RENDER: PACKAGE DETAIL (pub.dev/packages/stack_trace Depth + Airy Spacing)
+    // =========================================================================
+    function renderDetail(pkg) {
+      var st = STATUS_META[pkg.status];
+      var liked = !!state.likes[pkg.name];
+      var saved = !!state.saved[pkg.name];
+      var tab = state.detailTab || "readme";
+      var deps = DEPS[pkg.name] || [];
+      var revDeps = REV_DEPS[pkg.name] || [];
+      var originBase = "https://dev.raam-lang.com/";
+      try {
+        if (window.location && window.location.origin && window.location.origin !== "null" && window.location.origin.indexOf("http") === 0) {
+          originBase = window.location.href.split("#")[0];
+        }
+      } catch (e) {}
+      var shareUrl = originBase + buildHash();
+      var tomlLine = '"' + pkg.name + '" = "' + pkg.ver.replace(/-.*/, "") + '"';
+
+      var tabs = [
+        ["readme", "Readme"], ["changelog", "Changelog"], ["example", "Example"],
+        ["installing", "Installing"], ["versions", "Versions"], ["scores", "Scores"],
+        ["api", "API"], ["security", "Security"]
+      ];
+      var tabBar = tabs.map(function (t) {
+        return '<button class="tab-btn' + (tab === t[0] ? " active" : "") + '" type="button" data-tab="' + t[0] + '">' + t[1] + '</button>';
+      }).join("");
+
+      var bodyHtml = "";
+      var i;
+      if (tab === "readme") {
+        var cCls = pkg.status === "core" ? "callout-core" : (pkg.ffi ? "callout-warn" : "");
+        var ex = buildExample(pkg);
+        bodyHtml =
+          '<div class="status-callout ' + cCls + '"><strong>' + esc(st.label) + '</strong> — ' + esc(st.note) + '</div>' +
+          '<h2>Overview</h2>' +
+          '<p>' + esc(pkg.desc) + '</p>' +
+          (pkg.note ? '<p>' + esc(pkg.note) + '</p>' : '') +
+          '<h2>Standards &amp; Conformance Targets</h2>' +
+          '<ul>' + pkg.stds.map(function (s) { return '<li><code class="mono">' + esc(s) + '</code></li>'; }).join("") + '</ul>' +
+          '<h2>Quick Example</h2>' +
+          '<div class="code-box"><div class="code-head"><span>example.raam</span><button class="copy-btn" type="button" data-copy="' + esc(ex) + '">' + copySvg(12) + ' Copy</button></div><pre>' + esc(ex) + '</pre></div>' +
+          '<h2>Capability Contract</h2>' +
+          '<p>' + (pkg.cap === "none"
+            ? 'Requires <strong>no ambient capabilities</strong> (<code class="mono">no-cap</code>). Runs safely inside <code class="mono">strict</code> / <code class="mono">--sandbox</code> builds.'
+            : 'Requires explicit <code class="mono">cap:' + esc(pkg.cap) + '</code> permission in <code class="mono">raam.toml</code> under <code class="mono">prod</code> and <code class="mono">strict</code> modes.') + '</p>';
+      } else if (tab === "changelog") {
+        bodyHtml =
+          '<h2>' + esc(pkg.ver) + '</h2>' +
+          '<p><span class="status-dot-label"><span class="s-dot ' + st.dot + '"></span>' + esc(st.label) + '</span> · ' + esc(pkg.uploaded) + '</p>' +
+          '<ul><li>' + esc(st.note) + '</li><li>Defined conformance targets: ' + esc(pkg.stds.join(", ")) + '.</li></ul>' +
+          '<h2>0.1.0 (Upcoming)</h2>' +
+          '<ul><li>First public Wave ' + pkg.wave + ' release with KAT verification, BLAKE3 lockfile pin, and signed <code class="mono">.rbundle</code> archive.</li></ul>';
+      } else if (tab === "example") {
+        var code = buildExample(pkg);
+        bodyHtml =
+          '<h2>Example Usage</h2>' +
+          '<p>Minimal preview illustrating intended API ergonomics for <code class="mono">' + esc(pkg.name) + '</code>. Exact signatures track ' + esc(pkg.ver) + '.</p>' +
+          '<div class="code-box"><div class="code-head"><span>main.raam</span><button class="copy-btn" type="button" data-copy="' + esc(code) + '">' + copySvg(12) + ' Copy</button></div><pre>' + esc(code) + '</pre></div>';
+      } else if (tab === "installing") {
+        var cli = "rpkg add " + pkg.name;
+        var toml = '[dependencies]\n' + tomlLine + (pkg.cap !== "none" ? '\n\n[capabilities]\nallow = ["' + pkg.cap + '"]' : '');
+        bodyHtml =
+          '<h2>Use ' + esc(pkg.name) + '</h2>' +
+          '<h3>With rpkg</h3>' +
+          '<p>' + (pkg.status === "core" ? 'Already bundled offline inside <code class="mono">ramc</code> — import directly without downloading.' : 'Run this exact command in your project root (strict name match blocks typosquatting):') + '</p>' +
+          '<div class="code-box"><div class="code-head"><span>terminal</span><button class="copy-btn" type="button" data-copy="' + esc(cli) + '">' + copySvg(12) + ' Copy</button></div><pre>' + esc(cli) + '</pre></div>' +
+          '<h3>In raam.toml</h3>' +
+          '<div class="code-box"><div class="code-head"><span>raam.toml</span><button class="copy-btn" type="button" data-copy="' + esc(toml) + '">' + copySvg(12) + ' Copy</button></div><pre>' + esc(toml) + '</pre></div>' +
+          '<div class="status-callout"><strong>Offline USB Bundles:</strong> Wave ' + pkg.wave + ' packages also distribute inside signed <code class="mono">.rbundle</code> packs for air-gapped systems.</div>';
+      } else if (tab === "versions") {
+        bodyHtml =
+          '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:20px;">' +
+            '<span><strong>1</strong> tracked version</span>' +
+            '<button class="rail-link-btn" type="button" data-info="rss">Versions feed (RSS)</button>' +
+          '</div>' +
+          '<h3>' + (pkg.status === "core" ? "Bundled Versions" : "Prerelease &amp; Roadmap Versions") + '</h3>' +
+          '<table class="clean-table"><thead><tr><th>Version</th><th>Min ramc</th><th>Uploaded</th><th>Docs</th><th>Archive</th></tr></thead><tbody>' +
+            '<tr>' +
+              '<td class="mono"><strong>' + esc(pkg.ver) + '</strong></td>' +
+              '<td class="mono">' + esc(pkg.minRamc) + '</td>' +
+              '<td>' + esc(pkg.uploaded) + '</td>' +
+              '<td><button class="rail-link-btn" type="button" data-tab-jump="api">API docs</button></td>' +
+              '<td>' + (pkg.status === "core" ? "Bundled" : "Stage 2 pending") + '</td>' +
+            '</tr>' +
+          '</tbody></table>' +
+          '<p style="font-size:13px;">Published versions on <code class="mono">dev.raam-lang.com</code> are immutable — security regressions receive explicit <code class="mono">yank</code> advisories instead of silent overwrites.</p>';
+      } else if (tab === "scores") {
+        var r = 29, circ = 2 * Math.PI * r;
+        var offset = circ * (1 - Math.max(0, Math.min(1, pkg.pts / 160)));
+        var bdHtml = pkg.breakdown.map(function (b) {
+          var pct = Math.round((b.score / b.max) * 100);
+          return '<div class="bd-item">' +
+            '<div class="bd-top"><span>' + esc(b.label) + '</span><span class="mono">' + b.score + ' / ' + b.max + '</span></div>' +
+            '<div class="bd-bar"><div class="bd-fill' + (pct < 80 ? " partial" : "") + '" style="width:' + pct + '%"></div></div>' +
+            '<div class="bd-note">' + esc(b.note) + '</div>' +
+          '</div>';
+        }).join("");
+        var checks = [
+          [true, "Package namespace & manifest contract defined (" + pkg.name + ")"],
+          [true, "Explicit capability policy declared (" + (pkg.cap === "none" ? "no-cap" : "cap:" + pkg.cap) + ")"],
+          [!pkg.ffi, pkg.ffi ? "FFI escape hatch flagged — requires external C ABI review" : "Pure native Raam implementation target (zero C crutch)"],
+          [pkg.status === "core" || pkg.status === "dev", "Active engineering build / integration track"],
+          [pkg.status === "core", "Reproducible Stage 2 == Stage 3 compiler bundle verification"],
+          [false, "Live Stage 2 CI conformance vectors, continuous fuzz hours & dudect CT report"]
+        ];
+        bodyHtml =
+          '<div class="scores-hero">' +
+            '<div class="ring-wrap">' +
+              '<svg width="76" height="76" viewBox="0 0 76 76">' +
+                '<circle cx="38" cy="38" r="' + r + '" fill="none" stroke="var(--border)" stroke-width="5.5"></circle>' +
+                '<circle cx="38" cy="38" r="' + r + '" fill="none" stroke="' + (pkg.pts >= 140 ? "var(--core)" : "var(--accent)") + '" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="' + circ.toFixed(2) + '" stroke-dashoffset="' + offset.toFixed(2) + '"></circle>' +
+              '</svg>' +
+              '<div class="ring-center"><span class="ring-num">' + pkg.pts + '</span><span class="ring-den">/160</span></div>' +
+            '</div>' +
+            '<div>' +
+              '<h3 style="margin:0 0 4px;">Readiness Score Breakdown</h3>' +
+              '<p style="margin:0;font-size:13.5px;">Modeled after <code class="mono">pub points</code> — honest objective readiness signals with zero fabricated likes or download inflation.</p>' +
+            '</div>' +
+          '</div>' +
+          '<h3>Category Scores</h3>' + bdHtml +
+          '<h3 style="margin-top:28px;">Automated Verification Checklist</h3>' +
+          checks.map(function (c) {
+            return '<div class="check-row"><span class="check-icon ' + (c[0] ? "check-pass" : "check-wait") + '">' + (c[0] ? "✓" : "○") + '</span><span>' + esc(c[1]) + '</span></div>';
+          }).join("");
+      } else if (tab === "api") {
+        var syms = API_SYMBOLS[pkg.name] || [
+          { kind: "module", sig: pkg.name, desc: pkg.desc },
+          { kind: "fn", sig: "default_config() Config", desc: "Returns default capability-safe configuration targeting " + pkg.ver + "." },
+          { kind: "target", sig: pkg.stds.join(" · "), desc: "Primary conformance standards and algorithmic surface." }
+        ];
+        bodyHtml =
+          '<h2>API Reference <span class="detail-ver" style="font-size:13px;">(' + esc(pkg.ver) + ')</span></h2>' +
+          '<p>Preview symbol outline for <code class="mono">' + esc(pkg.name) + '</code>. Full searchable <code class="mono">ramdoc</code> HTML pages publish alongside Stage 2 builds.</p>' +
+          syms.map(function (s) {
+            return '<div class="api-item"><div class="api-sig"><span class="api-kind">' + esc(s.kind) + '</span>' + esc(s.sig) + '</div><div class="api-desc">' + esc(s.desc) + '</div></div>';
+          }).join("");
+      } else if (tab === "security") {
+        bodyHtml =
+          '<h2>Security &amp; Capability Audit</h2>' +
+          '<table class="clean-table"><tbody>' +
+            '<tr><th>Capability required</th><td class="mono">' + (pkg.cap === "none" ? "none (sandbox-safe)" : "cap:" + esc(pkg.cap)) + '</td></tr>' +
+            '<tr><th>Implementation</th><td>' + (pkg.ffi ? "FFI Bridge (external ABI)" : "Pure native Raam") + '</td></tr>' +
+            '<tr><th>Install-time scripts</th><td>Blocked globally (zero arbitrary shell execution)</td></tr>' +
+            '<tr><th>Typosquatting guard</th><td>Exact namespace match required for <code class="mono">rpkg add</code></td></tr>' +
+            '<tr><th>Conformance / CT gates</th><td class="mono">' + esc(pkg.stds.join(", ")) + '</td></tr>' +
+            '<tr><th>BLAKE3 Archive Pin</th><td class="mono">' + (pkg.status === "core" ? "Verified in compiler build" : "Issued on release tarball publish") + '</td></tr>' +
+          '</tbody></table>';
+      }
+
+      var depLinks = deps.length
+        ? deps.map(function (d) { return '<button class="rail-link-btn" type="button" data-open="' + esc(d) + '">' + esc(d) + '</button>'; }).join("")
+        : '<span style="color:var(--text-3);font-size:13px;">None (leaf package)</span>';
+
+      var revLine = revDeps.length
+        ? '<button class="rail-link-btn" type="button" id="showRevDepsBtn">Packages that depend on ' + esc(pkg.name) + ' (' + revDeps.length + ')</button>'
+        : '<span style="color:var(--text-3);font-size:13px;">No catalog dependents yet</span>';
+
+      $main.innerHTML =
+        '<div class="container detail-wrap">' +
+          '<div class="detail-nav-row">' +
+            '<button class="back-btn" id="detailBackBtn" type="button">← Back</button>' +
+            '<div class="crumbs">' +
+              '<button class="crumb-link" type="button" data-nav="home">Home</button> / ' +
+              '<button class="crumb-link" id="crumbCat" type="button">' + esc(pkg.cat) + '</button> / ' +
+              '<span>' + esc(pkg.name) + '</span>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="detail-head">' +
+            '<div class="detail-title-row">' +
+              '<h1 class="detail-title">' + esc(pkg.name) + '</h1>' +
+              '<span class="detail-ver">' + esc(pkg.ver) + '</span>' +
+              '<button class="inline-copy-btn" type="button" data-copy="' + esc(tomlLine) + '" title="Copy ' + esc(tomlLine) + '">' + copySvg(14) + '</button>' +
+              '<button class="header-like-btn' + (liked ? " liked" : "") + '" type="button" data-like="' + esc(pkg.name) + '">' + thumbSvg(liked, 14) + ' <span>' + (liked ? "1" : "0") + '</span></button>' +
+            '</div>' +
+            '<div class="detail-pub-line">' +
+              '<span class="status-dot-label"><span class="s-dot ' + st.dot + '"></span>' + esc(st.label) + '</span>' +
+              '<span class="meta-sep">•</span>' +
+              '<span>' + esc(pkg.uploaded) + '</span>' +
+              '<span class="meta-sep">•</span>' +
+              '<span class="verified-inline">' + shieldSvg(14) + ' verified publisher <button class="detail-pub-link" type="button" data-browse-all="1">' + esc(pkg.publisher) + '</button></span>' +
+            '</div>' +
+            '<div class="detail-capsules">' +
+              capsuleHtml("Layer", pkg.ffi ? "FFI Bridge" : (pkg.status === "core" ? "Core · Bundled" : "Pure Native"), pkg.ffi ? "capsule-ffi" : "") +
+              capsuleHtml("Target", pkg.targets) +
+              capsuleHtml("Cap", pkg.cap === "none" ? "none" : pkg.cap) +
+              capsuleHtml("Wave", "Wave " + pkg.wave) +
+            '</div>' +
+          '</div>' +
+
+          '<div class="detail-tabs" role="tablist">' + tabBar + '</div>' +
+
+          '<button class="mobile-rail-toggle" id="mobileRailToggle" type="button" aria-expanded="false">' +
+            '<span>Package Info &amp; Downloads (' + pkg.pts + ' pts)</span>' +
+            '<svg class="mobile-rail-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>' +
+          '</button>' +
+
+          '<div class="detail-grid">' +
+            '<div class="detail-main">' + bodyHtml + '</div>' +
+            '<aside class="detail-rail" id="detailRail" aria-label="Package metrics and metadata">' +
+              '<div class="rail-stats">' +
+                '<button class="rail-stat-btn" type="button" data-like="' + esc(pkg.name) + '" title="Like this package">' +
+                  '<span class="rs-num" style="color:' + (liked ? "var(--accent)" : "var(--text)") + ';">' + (liked ? "1" : "0") + '</span>' +
+                  '<span class="rs-lbl">likes</span>' +
+                '</button>' +
+                '<button class="rail-stat-btn" type="button" data-tab-jump="scores" title="View readiness score">' +
+                  '<span class="rs-num' + (pkg.pts >= 140 ? " pts-high" : "") + '">' + pkg.pts + '</span>' +
+                  '<span class="rs-lbl">points</span>' +
+                '</button>' +
+                '<div class="rail-stat-btn" title="Stage 2 download tracking pending">' +
+                  '<span class="rs-num muted">—</span>' +
+                  '<span class="rs-lbl">downloads</span>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="rail-sec">' +
+                '<h4>Documentation</h4>' +
+                '<div class="rail-links">' +
+                  '<button class="rail-link-btn" type="button" data-tab-jump="api">API reference</button>' +
+                  '<button class="rail-link-btn" type="button" data-tab-jump="example">Example sketch</button>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="rail-sec">' +
+                '<h4>Publisher</h4>' +
+                '<button class="rail-link-btn" type="button" data-browse-all="1">' + shieldSvg(13) + ' ' + esc(pkg.publisher) + '</button>' +
+              '</div>' +
+
+              '<div class="rail-sec">' +
+                '<h4>Weekly Downloads</h4>' +
+                buildWeeklyChartHtml(pkg) +
+              '</div>' +
+
+              '<div class="rail-sec">' +
+                '<h4>Metadata</h4>' +
+                '<p class="rail-desc">' + esc(pkg.desc) + '</p>' +
+                '<div class="rail-links">' +
+                  '<button class="rail-link-btn" type="button" data-info="repo">Repository (GitHub)</button>' +
+                  '<button class="rail-link-btn" type="button" data-info="report">View/report issues</button>' +
+                  '<button class="rail-link-btn" type="button" data-nav="publish">Contributing &amp; publishing</button>' +
+                '</div>' +
+                '<div class="rail-sub-label">License</div>' +
+                '<div style="font-size:13.5px;color:var(--text-2);">' + esc(pkg.license) + '</div>' +
+                '<div class="rail-sub-label">Topics</div>' +
+                '<div class="dep-list">' +
+                  '<button class="rail-link-btn" type="button" data-open-cat="' + esc(pkg.cat) + '">#' + esc(pkg.cat.toLowerCase().replace(/[^a-z0-9]+/g, "-")) + '</button>' +
+                  pkg.stds.slice(0, 3).map(function (s) {
+                    return '<span style="font-size:12.5px;color:var(--text-3);">#' + esc(s.toLowerCase().replace(/[^a-z0-9]+/g, "-")) + '</span>';
+                  }).join("") +
+                '</div>' +
+                '<div class="rail-sub-label">Dependencies (' + deps.length + ')</div>' +
+                '<div class="dep-list">' + depLinks + '</div>' +
+                '<div class="rail-sub-label">More</div>' +
+                '<div class="rail-links">' + revLine + '</div>' +
+              '</div>' +
+
+              '<div class="rail-actions">' +
+                '<button class="btn-primary" type="button" data-copy="' + esc(installSnippet(pkg)) + '">' + copySvg(13) + ' Copy ' + (prefs.copyFormat === "toml" ? "TOML" : "rpkg add") + '</button>' +
+                '<button class="btn-secondary' + (saved ? " active" : "") + '" type="button" data-save="' + esc(pkg.name) + '">' + starSvg(saved, 13) + (saved ? " Saved in watchlist" : " Save to watchlist") + '</button>' +
+                '<button class="btn-secondary" type="button" data-copy="' + esc(shareUrl) + '">Copy share link</button>' +
+              '</div>' +
+            '</aside>' +
+          '</div>' +
+        '</div>';
+
+      onId("detailBackBtn", "click", goBack);
+      onId("crumbCat", "click", function () { goBrowse({ cat: pkg.cat }); });
+      onId("showRevDepsBtn", "click", function () { openRevDepsModal(pkg.name, revDeps); });
+      onId("mobileRailToggle", "click", function () {
+        var rail = document.getElementById("detailRail");
+        var btn = document.getElementById("mobileRailToggle");
+        if (!rail || !btn) return;
+        var isOpen = rail.classList.toggle("open");
+        btn.setAttribute("aria-expanded", String(isOpen));
+      });
+      var jumpBtns = $main.querySelectorAll("[data-tab-jump]");
+      for (i = 0; i < jumpBtns.length; i++) {
+        jumpBtns[i].addEventListener("click", function () {
+          state.detailTab = this.getAttribute("data-tab-jump");
+          pushRoute(buildHash(), true);
+          renderDetail(pkg);
+          safeScrollTo(0);
+        });
+      }
+
+      // Interactive hover tooltip on Weekly Downloads chart
+      var chartBox = document.getElementById("dlChartBox");
+      var tooltip = document.getElementById("dlTooltip");
+      if (chartBox && tooltip) {
+        var dots = chartBox.querySelectorAll(".dl-hit-dot");
+        for (i = 0; i < dots.length; i++) {
+          dots[i].addEventListener("mouseenter", function () {
+            tooltip.textContent = this.getAttribute("data-tip") || "";
+            tooltip.classList.add("show");
+          });
+          dots[i].addEventListener("mouseleave", function () { tooltip.classList.remove("show"); });
+        }
+      }
+    }
+
+    // =========================================================================
+    // RENDER: STD, ROADMAP, SAVED, PUBLISH
+    // =========================================================================
+    function renderStd() {
+      var corePkgs = PACKAGES.filter(function (p) { return p.status === "core"; });
+      $main.innerHTML =
+        '<div class="container page-wrap">' +
+          '<button class="back-btn" id="pageBackBtn" type="button">← Back</button>' +
+          '<div class="page-head">' +
+            '<h1>Core &amp; Standard Library</h1>' +
+            '<p>Bundled offline with <code class="mono">ramc</code> — zero external download, zero <code class="mono">libc</code> crutch. Ready for CLIs, servers, embedded targets and Hanuman OS.</p>' +
+          '</div>' +
+          '<div class="card-grid-2" style="margin-bottom:36px;">' +
+            '<div class="info-card"><h3>Layer 0 · Built into Language</h3><p>Primitives (<code class="mono">strict_fp</code> default / opt-in <code class="mono">fast_fp</code>), slices, tuples, generics, <code class="mono">Option/Result</code>, <code class="mono">defer/guard</code>, <code class="mono">async/await</code>, <code class="mono">secret&lt;T&gt;</code>, <code class="mono">Tainted&lt;T&gt;</code>, <code class="mono">unsafe</code> and <code class="mono">extern "C"</code>.</p></div>' +
+            '<div class="info-card"><h3>Layer 1 · Bundled Toolchain</h3><p>Self-hosted <code class="mono">ramc</code> + native linker, <code class="mono">rpkg</code>, <code class="mono">ramfmt</code>, <code class="mono">ramlint</code>, <code class="mono">ramdoc</code>, <code class="mono">ramprof</code>, <code class="mono">ramc lsp</code>, <code class="mono">ramc dap</code> and <code class="mono">ramrepl</code>.</p></div>' +
+          '</div>' +
+          '<div class="pkg-list">' + corePkgs.map(function (p) { return pkgRowHtml(p, ""); }).join("") + '</div>' +
+        '</div>';
+      onId("pageBackBtn", "click", goBack);
+    }
+
+    function renderRoadmap() {
+      var batchRows = BATCHES_96.map(function (b) {
+        return '<tr>' +
+          '<td class="mono"><strong>' + esc(b.id) + '</strong></td>' +
+          '<td style="white-space:nowrap;color:var(--text-3);">' + esc(b.type) + '</td>' +
+          '<td>' + esc(b.scope) + '</td>' +
+        '</tr>';
+      }).join("");
+      var html = WAVES.map(function (w) {
+        var list = PACKAGES.filter(function (p) { return p.wave === w.num; });
+        return '<div class="info-card" style="margin-bottom:20px;">' +
+          '<h3>' + esc(w.title) + ' <span style="color:var(--text-3);font-weight:500;font-size:13.5px;">(' + list.length + ')</span></h3>' +
+          '<p>' + esc(w.desc) + '</p>' +
+          '<div class="dep-list">' + list.map(function (p) { return '<button class="rail-link-btn" type="button" data-open="' + esc(p.name) + '">' + esc(p.name) + '</button>'; }).join("") + '</div>' +
+        '</div>';
+      }).join("");
+      $main.innerHTML =
+        '<div class="container page-wrap">' +
+          '<button class="back-btn" id="pageBackBtn" type="button">← Back</button>' +
+          '<div class="page-head"><h1>9.6.1 – 9.6.9 Roadmap</h1><p>Active development plan for <code class="mono">std/</code>, <code class="mono">dev.raam-lang.com</code> MVP, Tier-2 official libraries, and Wave 2 Chaos benchmarks.</p></div>' +
+          '<div class="info-card" style="margin-bottom:32px;overflow-x:auto;">' +
+            '<table class="clean-table" style="margin:0;"><thead><tr><th>Batch</th><th>Type</th><th>Scope</th></tr></thead><tbody>' + batchRows + '</tbody></table>' +
+          '</div>' +
+          '<h2 style="font-size:20px;margin:0 0 16px;">4-Wave Package Rollout</h2>' +
+          html +
+        '</div>';
+      onId("pageBackBtn", "click", goBack);
+    }
+
+    function renderSaved() {
+      var savedList = PACKAGES.filter(function (p) { return !!state.saved[p.name]; });
+      var likedList = PACKAGES.filter(function (p) { return !!state.likes[p.name]; });
+      $main.innerHTML =
+        '<div class="container page-wrap">' +
+          '<div class="detail-nav-row">' +
+            '<button class="back-btn" id="pageBackBtn" type="button">← Back</button>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+              '<button class="btn-secondary" id="savedExportBtn" type="button">Export JSON</button>' +
+              '<button class="btn-secondary" id="savedImportBtn" type="button">Import JSON</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="page-head"><h1>Saved Watchlist &amp; Likes</h1><p>Stored locally in your browser — zero account or tracking required.</p></div>' +
+          '<h2 style="font-size:18px;margin:0 0 8px;">Watchlist (' + savedList.length + ')</h2>' +
+          (savedList.length ? '<div class="pkg-list">' + savedList.map(function (p) { return pkgRowHtml(p, ""); }).join("") + '</div>' : '<div class="status-callout">No saved packages yet. Click <strong>Save</strong> on any package to track it here.</div>') +
+          '<h2 style="font-size:18px;margin:36px 0 8px;">Liked by you (' + likedList.length + ')</h2>' +
+          (likedList.length ? '<div class="pkg-list">' + likedList.map(function (p) { return pkgRowHtml(p, ""); }).join("") + '</div>' : '<div class="status-callout">No liked packages yet. Click the <strong>likes</strong> counter on any package.</div>') +
+        '</div>';
+      onId("pageBackBtn", "click", goBack);
+      onId("savedExportBtn", "click", exportWatchlist);
+      onId("savedImportBtn", "click", function () { if ($importInput) $importInput.click(); });
+    }
+
+    function renderPublish() {
+      var mode = MODES[state.publishMode] || MODES.dev;
+      var tabs = ["dev", "prod", "strict"].map(function (k) {
+        return '<button class="mode-tab' + (state.publishMode === k ? " active" : "") + '" type="button" data-mode="' + k + '">' + k + '</button>';
+      }).join("");
+      $main.innerHTML =
+        '<div class="container page-wrap">' +
+          '<button class="back-btn" id="pageBackBtn" type="button">← Back</button>' +
+          '<div class="page-head"><h1>Publish to dev.raam-lang.com</h1><p>Open community publishing with no rigid prototyping wall — clear trust tiers (<code class="mono">official</code>, <code class="mono">verified</code>, <code class="mono">community</code>, <code class="mono">ffi-bridge</code>) and zero install-time scripts.</p></div>' +
+          '<div class="info-card" style="margin-bottom:24px;">' +
+            '<h3>3 Progressive Capability Modes</h3>' +
+            '<div class="mode-tabs">' + tabs + '</div>' +
+            '<p><strong>' + esc(mode.title) + ':</strong> ' + esc(mode.desc) + '</p>' +
+            '<div class="code-box"><div class="code-head"><span>raam.toml</span><button class="copy-btn" type="button" data-copy="' + esc(mode.toml) + '">' + copySvg(12) + ' Copy</button></div><pre>' + esc(mode.toml) + '</pre></div>' +
+          '</div>' +
+          '<div class="card-grid-2">' +
+            '<div class="info-card"><h3>5-Minute Publish Flow</h3><p>1. <code class="mono">rpkg init --lib my-pkg</code><br/>2. Set namespace <code class="mono">@you/my-pkg</code> &amp; license<br/>3. <code class="mono">rpkg check</code> (tests, docs, secret scan, BLAKE3)<br/>4. <code class="mono">rpkg login</code> (passkey / SSH token)<br/>5. <code class="mono">rpkg publish</code> (immutable, zero install scripts)</p></div>' +
+            '<div class="info-card"><h3>Escape Hatch Friendly</h3><p>Existing C/C++/Obj-C libraries and vendor SDKs stay accessible via <code class="mono">extern "C"</code> and <code class="mono">ramc bindgen</code> — simply tagged clearly as <code class="mono">FFI Bridge</code>.</p></div>' +
+          '</div>' +
+        '</div>';
+      onId("pageBackBtn", "click", goBack);
+      var mBtns = $main.querySelectorAll("[data-mode]");
+      for (var i = 0; i < mBtns.length; i++) {
+        mBtns[i].addEventListener("click", function () { state.publishMode = this.getAttribute("data-mode"); renderPublish(); });
+      }
+    }
+
+    function renderCurrentView(restoreScroll) {
+      if (!$main) return;
+      try {
+        updateHeaderNav();
+        syncSavedBadges();
+        state.kbIndex = -1;
+        if (state.view === "detail" && state.selectedPkg) { state.packagesShellMounted = false; renderDetail(state.selectedPkg); safeScrollTo(0); return; }
+        if (state.view === "home") { state.packagesShellMounted = false; renderHome(); safeScrollTo(0); return; }
+        if (state.view === "std") { state.packagesShellMounted = false; renderStd(); safeScrollTo(0); return; }
+        if (state.view === "roadmap") { state.packagesShellMounted = false; renderRoadmap(); safeScrollTo(0); return; }
+        if (state.view === "saved") { state.packagesShellMounted = false; renderSaved(); safeScrollTo(0); return; }
+        if (state.view === "publish") { state.packagesShellMounted = false; renderPublish(); safeScrollTo(0); return; }
+        if (!state.packagesShellMounted) renderPackagesShell();
+        updateCatalogUI(false);
+        safeScrollTo(restoreScroll ? state.lastListScroll : 0);
+      } catch (err) {
+        $main.innerHTML = '<div class="container page-wrap"><div class="status-callout callout-warn"><strong>Error rendering view:</strong> ' + esc(err && err.message ? err.message : String(err)) + '</div><button class="btn-primary" id="errHomeBtn" type="button">Go Home</button></div>';
+        onId("errHomeBtn", "click", goHome);
+      }
+    }
+
+    // =========================================================================
+    // MODALS (Preferences, Reverse Dependencies, Info/Policy/RSS)
+    // =========================================================================
+    function openInfoModal(title, html) {
+      if ($infoTitle) $infoTitle.textContent = title;
+      if ($infoBody) $infoBody.innerHTML = html;
+      if ($infoModal) $infoModal.classList.add("open");
+    }
+    function closeInfoModal() { if ($infoModal) $infoModal.classList.remove("open"); }
+
+    function openRevDepsModal(pkgName, list) {
+      var links = list.map(function (n) {
+        var p = PKG_MAP[n];
+        return '<div class="api-item" style="padding:10px 0;"><button class="rail-link-btn" type="button" data-modal-open="' + esc(n) + '"><strong>' + esc(n) + '</strong></button><div class="api-desc">' + esc(p ? p.desc : "") + '</div></div>';
+      }).join("");
+      openInfoModal("Packages that depend on " + pkgName, '<p style="font-size:13.5px;color:var(--text-2);margin-top:0;">' + list.length + ' package(s) in the catalog declare <code class="mono">' + esc(pkgName) + '</code> as a dependency:</p>' + links);
+      var btns = $infoBody.querySelectorAll("[data-modal-open]");
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].addEventListener("click", function () { closeInfoModal(); openPackage(this.getAttribute("data-modal-open")); });
+      }
+    }
+
+    var INFO_CONTENT = {
+      signin: ["Sign in (Coming Soon)", "<p>Accounts, publishing tokens, and cloud-synced watchlists are <strong>not active yet</strong>.</p><p><code>dev.raam-lang.com</code> is currently in its <strong>Development Preview (Stage 1)</strong> phase. Sign in with Passkey / SSH token will go live once the registry MVP (<code>9.6.5</code>) launches publicly.</p>"],
+      scoring: ["Readiness Scoring (0–160)", "<p>Inspired by <strong>pub points</strong>, every Raam package displays an honest objective breakdown across 5 categories: <strong>API Spec (40)</strong>, <strong>Target Portability (30)</strong>, <strong>Capability &amp; Safety (40)</strong>, <strong>Conformance &amp; KAT Vectors (30)</strong>, and <strong>Docs &amp; Examples (20)</strong>.</p><p>No fake likes or inflated download counts are ever displayed.</p>"],
+      policy: ["Registry Policy", "<p>All packages require a clear license tag, deterministic manifest, and immutable versions once published. Install-time shell scripts are disabled globally. Committee gatekeeping is avoided in favor of transparent trust badges (<code>official</code>, <code>verified</code>, <code>community</code>, <code>FFI Bridge</code>).</p>"],
+      security: ["Security &amp; Supply Chain", "<p>Search tolerates typos and Devanagari/Hinglish aliases for discoverability, while <code>rpkg add</code> enforces exact namespace matches to block typosquatting. Stage 2 adds <code>BLAKE3</code> pinned tarballs, <code>dudect</code> CT checks, and signed offline <code>.rbundle</code> archives.</p>"],
+      rss: ["RSS &amp; Versions Feed", "<p>Static Atom/RSS feeds activate in Stage 2 at <code>https://dev.raam-lang.com/feed.xml</code> and per-package at <code>/packages/&lt;name&gt;/feed.xml</code> so teams can subscribe to releases without polling.</p>"],
+      repo: ["Source Repository", "<p>Official Raam repositories and release tarballs live under the Raam GitHub organization alongside reproducible <code>Stage 2 == Stage 3</code> build artifacts and Stage 1 static registry metadata.</p>"],
+      report: ["Issues &amp; Reporting", "<p>Use the public issue tracker for bug reports, conformance vector mismatches, or typosquatting alerts. Critical security advisories trigger explicit <code>yank</code> banners on affected versions.</p>"]
+    };
+
+    function exportWatchlist() {
+      var payload = {
+        app: "dev.raam-lang.com",
+        exportedAt: new Date().toISOString(),
+        saved: Object.keys(state.saved).filter(function (k) { return state.saved[k] && VALID_NAMES.has(k); }),
+        likes: Object.keys(state.likes).filter(function (k) { return state.likes[k] && VALID_NAMES.has(k); })
+      };
+      try {
+        var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url; a.download = "raam-watchlist.json";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 1000);
+        showToast("Exported raam-watchlist.json");
+      } catch (e) { copyText(JSON.stringify(payload, null, 2), "Watchlist JSON"); }
+    }
+
+    if ($importInput) {
+      $importInput.addEventListener("change", function (e) {
+        var file = e.target && e.target.files && e.target.files[0];
+        $importInput.value = "";
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          try {
+            var data = JSON.parse(String(reader.result || ""));
+            var arr = Array.isArray(data) ? data : (data && Array.isArray(data.saved) ? data.saved : []);
+            var likesArr = (data && Array.isArray(data.likes)) ? data.likes : [];
+            var added = 0, i;
+            for (i = 0; i < arr.length; i++) if (VALID_NAMES.has(arr[i]) && !state.saved[arr[i]]) { state.saved[arr[i]] = true; added++; }
+            for (i = 0; i < likesArr.length; i++) if (VALID_NAMES.has(likesArr[i]) && !state.likes[likesArr[i]]) { state.likes[likesArr[i]] = true; added++; }
+            saveJSON("raam_dev_saved", state.saved);
+            saveJSON("raam_dev_likes", state.likes);
+            syncSavedBadges();
+            showToast("Imported " + added + " item" + (added === 1 ? "" : "s"));
+            renderCurrentView(false);
+          } catch (err) { showToast("Invalid JSON file"); }
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    function openSettings() { modalResetArmed = false; renderSettingsBody(); if ($settingsModal) $settingsModal.classList.add("open"); }
+    function closeSettings() { modalResetArmed = false; clearTimeout(modalResetTimer); if ($settingsModal) $settingsModal.classList.remove("open"); }
+    function renderSettingsBody() {
+      if (!$settingsBody) return;
+      var seg = function (attr, val, label, active) { return '<button class="seg-btn' + (active ? " active" : "") + '" type="button" ' + attr + '="' + val + '">' + label + '</button>'; };
+      var tgtBtns = seg("data-pref-target", "all", "All", prefs.defaultTarget === "all") + TARGETS.map(function (t) { return seg("data-pref-target", t, t, prefs.defaultTarget === t); }).join("");
+      $settingsBody.innerHTML =
+        '<div class="pref-group"><div class="pref-label">Appearance</div><div class="pref-desc">Follows your OS light/dark setting by default.</div><div class="seg-row">' +
+          seg("data-pref-theme", "system", "System", prefs.theme === "system") +
+          seg("data-pref-theme", "light", "Light", prefs.theme === "light") +
+          seg("data-pref-theme", "dark", "Dark", prefs.theme === "dark") +
+        '</div></div>' +
+        '<div class="pref-group"><div class="pref-label">Search Matching</div><div class="pref-desc">Smart mode matches typos, phonetic spellings (devnagri↔devanagari) and Devanagari aliases.</div><div class="seg-row">' +
+          seg("data-pref-fuzzy", "true", "Smart (Fuzzy + Aliases)", !!prefs.fuzzy) +
+          seg("data-pref-fuzzy", "false", "Exact Match", !prefs.fuzzy) +
+        '</div></div>' +
+        '<div class="pref-group"><div class="pref-label">Default Target Filter</div><div class="pref-desc">Applied when browsing packages.</div><div class="seg-row">' + tgtBtns + '</div></div>' +
+        '<div class="pref-group"><div class="pref-label">Copy Button Format</div><div class="pref-desc">Copy as CLI command or raam.toml snippet.</div><div class="seg-row">' +
+          seg("data-pref-copy", "cli", "rpkg add", prefs.copyFormat === "cli") +
+          seg("data-pref-copy", "toml", "raam.toml", prefs.copyFormat === "toml") +
+        '</div></div>' +
+        '<div class="pref-group"><div class="pref-label">Local Watchlist &amp; Likes</div><div class="pref-desc">' + countMap(state.saved) + ' saved · ' + countMap(state.likes) + ' liked in this browser.</div><div class="seg-row">' +
+          '<button class="btn-secondary" id="modalExportBtn" type="button">Export JSON</button>' +
+          '<button class="btn-secondary" id="modalImportBtn" type="button">Import JSON</button>' +
+          '<button class="btn-danger" id="modalResetBtn" type="button">' + (modalResetArmed ? "Click again to confirm" : "Reset data") + '</button>' +
+        '</div></div>';
+
+      var wire = function (sel, attr, fn) {
+        var els = $settingsBody.querySelectorAll(sel);
+        for (var k = 0; k < els.length; k++) {
+          els[k].addEventListener("click", function () { fn(this.getAttribute(attr)); saveJSON("raam_dev_prefs", prefs); renderSettingsBody(); });
+        }
+      };
+      wire("[data-pref-theme]", "data-pref-theme", function (v) { prefs.theme = v; applyTheme(); });
+      wire("[data-pref-fuzzy]", "data-pref-fuzzy", function (v) { prefs.fuzzy = (v === "true"); if (state.view === "packages") updateCatalogUI(false); });
+      wire("[data-pref-target]", "data-pref-target", function (v) { prefs.defaultTarget = v; state.target = v; if (state.view === "packages") updateCatalogUI(false); });
+      wire("[data-pref-copy]", "data-pref-copy", function (v) { prefs.copyFormat = v; renderCurrentView(false); });
+
+      onId("modalExportBtn", "click", exportWatchlist);
+      onId("modalImportBtn", "click", function () { if ($importInput) $importInput.click(); });
+      onId("modalResetBtn", "click", function () {
+        if (!modalResetArmed) {
+          modalResetArmed = true; renderSettingsBody();
+          clearTimeout(modalResetTimer);
+          modalResetTimer = setTimeout(function () { modalResetArmed = false; renderSettingsBody(); }, 4000);
+          return;
+        }
+        clearTimeout(modalResetTimer); modalResetArmed = false;
+        prefs = Object.assign({}, DEFAULT_PREFS); state.saved = {}; state.likes = {};
+        removeStorage("raam_dev_prefs"); removeStorage("raam_dev_saved"); removeStorage("raam_dev_likes");
+        applyTheme(); syncSavedBadges(); closeSettings(); goHome();
+        showToast("Local preferences, likes & watchlist reset");
+      });
+    }
+
+    // =========================================================================
+    // GLOBAL DELEGATION & SHORTCUTS
+    // =========================================================================
+    onId("brandHomeBtn", "click", goHome);
+    onId("signInBtn", "click", function () { openInfoModal(INFO_CONTENT.signin[0], INFO_CONTENT.signin[1]); });
+    onId("settingsOpenBtn", "click", openSettings);
+    onId("footerSettingsBtn", "click", openSettings);
+    onId("settingsCloseBtn", "click", closeSettings);
+    onId("infoCloseBtn", "click", closeInfoModal);
+    if ($settingsModal) $settingsModal.addEventListener("click", function (e) { if (e.target === $settingsModal) closeSettings(); });
+    if ($infoModal) $infoModal.addEventListener("click", function (e) { if (e.target === $infoModal) closeInfoModal(); });
+    onId("themeQuickBtn", "click", function () {
+      prefs.theme = resolvedTheme() === "dark" ? "light" : "dark";
+      saveJSON("raam_dev_prefs", prefs);
+      applyTheme();
+      showToast("Theme: " + prefs.theme);
+    });
+
+    document.addEventListener("click", function (e) {
+      var infoBtn = e.target.closest("[data-info]");
+      if (infoBtn) {
+        var key = infoBtn.getAttribute("data-info");
+        if (INFO_CONTENT[key]) openInfoModal(INFO_CONTENT[key][0], INFO_CONTENT[key][1]);
+        return;
+      }
+      var copyBtn = e.target.closest("[data-copy]");
+      if (copyBtn) { e.stopPropagation(); copyText(copyBtn.getAttribute("data-copy")); return; }
+      var likeBtn = e.target.closest("[data-like]");
+      if (likeBtn) {
+        e.stopPropagation();
+        var ln = likeBtn.getAttribute("data-like");
+        if (state.likes[ln]) delete state.likes[ln]; else state.likes[ln] = true;
+        saveJSON("raam_dev_likes", state.likes);
+        showToast(state.likes[ln] ? ("Liked " + ln) : ("Removed like from " + ln));
+        renderCurrentView(state.view === "packages");
+        return;
+      }
+      var saveBtn = e.target.closest("[data-save]");
+      if (saveBtn) {
+        e.stopPropagation();
+        var sn = saveBtn.getAttribute("data-save");
+        if (state.saved[sn]) delete state.saved[sn]; else state.saved[sn] = true;
+        saveJSON("raam_dev_saved", state.saved);
+        syncSavedBadges();
+        showToast(state.saved[sn] ? ("Saved " + sn) : ("Removed " + sn));
+        renderCurrentView(state.view === "packages");
+        return;
+      }
+      var openCat = e.target.closest("[data-open-cat]");
+      if (openCat) { goBrowse({ cat: openCat.getAttribute("data-open-cat") }); return; }
+      var bStat = e.target.closest("[data-browse-status]");
+      if (bStat) { goBrowse({ status: bStat.getAttribute("data-browse-status") }); return; }
+      var bAll = e.target.closest("[data-browse-all]");
+      if (bAll) { goBrowse({ cat: "All", status: "all", target: "all", query: "" }); return; }
+      var navBtn = e.target.closest("[data-nav]");
+      if (navBtn) {
+        var tv = navBtn.getAttribute("data-nav");
+        state.selectedPkg = null;
+        state.view = tv;
+        pushRoute(buildHash(), false);
+        return;
+      }
+      var tryBtn = e.target.closest("[data-try]");
+      if (tryBtn) {
+        goBrowse({ query: tryBtn.getAttribute("data-try"), cat: "All", status: "all", target: "all", focusSearch: true });
+        return;
+      }
+      var openEl = e.target.closest("[data-open]");
+      if (openEl) { openPackage(openEl.getAttribute("data-open"), openEl.getAttribute("data-open-tab") || "readme"); }
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        if ($settingsModal && $settingsModal.classList.contains("open")) { closeSettings(); return; }
+        if ($infoModal && $infoModal.classList.contains("open")) { closeInfoModal(); return; }
+        if (state.view === "packages" && state.query) { state.query = ""; pushRoute(buildHash(), true); updateCatalogUI(true); }
+        return;
+      }
+      var tag = (e.target && e.target.tagName ? e.target.tagName : "").toLowerCase();
+      if (e.key === "/" && tag !== "input" && tag !== "textarea" && tag !== "select") {
+        e.preventDefault();
+        var el = document.getElementById("homeSearchInput") || document.getElementById("browseSearchInput");
+        if (el) { el.focus(); } else { goBrowse({ focusSearch: true }); }
+      }
+    });
+
+    // BOOT
+    try {
+      applyTheme();
+      var startHash = getSafeHash();
+      currentHashStr = startHash;
+      applyHash(startHash);
+      renderCurrentView(false);
+    } catch (e) {
+      if ($main) $main.innerHTML = '<div class="container page-wrap"><div class="status-callout callout-warn"><strong>Boot error:</strong> ' + esc(e && e.message ? e.message : String(e)) + '</div></div>';
+    }
+  })();
+  </script>
+</body>
+</html>
