@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>dev.raam — Raam Package Registry</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='86 6 228 208' fill='none'%3E%3Cg fill='%23d9481f'%3E%3Cpath d='M164 114A34 34 0 0 1 193 80v34zM207 80a34 34 0 0 1 29 34h-29z'/%3E%3C/g%3E%3Cg fill='%230c1524'%3E%3Cpath d='M140 202c6 0 10-4 10-10v-92a50 50 0 0 1 100 0c0 28-16 48-38 54l-4-12c16-5 28-20 28-42a36 36 0 0 0-72 0v92c0 6 4 10 10 10v4h-34z'/%3E%3Cpath d='M204 148l16-4 36 52c4 5 7 6 12 6v4h-30v-4c4 0 5-3 2-8z'/%3E%3C/g%3E%3Cpath d='M110 122l90 64 90-64' stroke='%230c1524' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M104 118c14-36 48-44 78-20l18 5 18-5c30-24 64-16 78 20l-10 5c-12-27-38-35-64-13l-22 6-22-6c-26-22-52-14-64 13z' fill='%230c1524'/%3E%3Ccircle cx='105' cy='121' r='9' fill='%230c1524'/%3E%3Ccircle cx='295' cy='121' r='9' fill='%230c1524'/%3E%3Crect x='196' y='52' width='8' height='138' rx='4' fill='%230c1524'/%3E%3Cpath d='M200 14l-19 42 19-9 19 9z' fill='%23d9481f' stroke='%230c1524' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M197 166l-13 16v20l13-12zM203 166l13 16v20l-13-12z' fill='%23d9481f' stroke='%230c1524' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <meta name="description" content="Official package registry and native library catalog for the Raam programming language. Pure-white clarity, transparent readiness scores, capabilities, dependencies, and offline bundles." />
   <style>
     /* =========================================================================
@@ -1752,10 +1753,18 @@
       if (el) el.addEventListener(ev, fn);
     }
     function getSafeHash() {
-      try { return (window.location && window.location.hash) ? window.location.hash : "#home"; } catch (e) { return "#home"; }
+      try { return (window.location && window.location.hash) ? window.location.hash : ""; } catch (e) { return ""; }
     }
     function safeSetHash(h, replace) {
       try {
+        if (!h || h === "#home") {
+          if (window.history && typeof window.history.replaceState === "function" && window.location) {
+            window.history.replaceState(null, "", window.location.pathname + (window.location.search || ""));
+          } else if (window.location) {
+            window.location.hash = "";
+          }
+          return;
+        }
         if (replace && window.history && typeof window.history.replaceState === "function") {
           window.history.replaceState(null, "", h);
         } else if (window.location) {
@@ -2501,7 +2510,7 @@
         var suffix = state.detailTab && state.detailTab !== "readme" ? "?tab=" + encodeURIComponent(state.detailTab) : "";
         return "#pkg/" + encodeURIComponent(state.selectedPkg.name) + suffix;
       }
-      if (state.view === "home") return "#home";
+      if (state.view === "home") return "";
       if (state.view === "std") return "#std";
       if (state.view === "roadmap") return "#roadmap";
       if (state.view === "saved") return "#saved";
@@ -2515,7 +2524,7 @@
     }
 
     function applyHash(rawHash) {
-      var clean = String(rawHash || "#home").replace(/^#/, "");
+      var clean = String(rawHash || "").replace(/^#/, "");
       var qi = clean.indexOf("?");
       var path = qi >= 0 ? clean.slice(0, qi) : clean;
       var qstr = qi >= 0 ? clean.slice(qi + 1) : "";
@@ -2572,9 +2581,15 @@
       }
       state.view = "home";
       state.selectedPkg = null;
-      currentHashStr = "#home";
-      safeSetHash("#home", true);
+      currentHashStr = "";
+      safeSetHash("", true);
       renderCurrentView(false);
+    }
+
+    function goHome() {
+      state.selectedPkg = null;
+      state.view = "home";
+      pushRoute("", false);
     }
 
     function goHome() {
