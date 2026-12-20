@@ -91,7 +91,7 @@
     }
 
     *, *::before, *::after { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; overflow-x: hidden; }
     body {
       margin: 0;
       font-family: var(--font-sans);
@@ -104,6 +104,7 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      overflow-x: hidden;
     }
     a { color: var(--accent); text-decoration: none; }
     a:hover { color: var(--accent-hover); text-decoration: underline; }
@@ -152,6 +153,18 @@
       flex-shrink: 0;
     }
     .brand:hover .brand-wordmark { color: var(--accent); }
+    .brand img {
+      display: block;
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      border-radius: 5px;
+      transition: filter 0.18s ease;
+    }
+    /* Flip dark logo ink to crisp white in dark mode while preserving accent hue */
+    [data-theme="dark"] .brand img {
+      filter: invert(1) hue-rotate(180deg) brightness(1.15);
+    }
     .brand-dot { color: var(--accent); }
 
     .header-nav {
@@ -1622,18 +1635,23 @@
         padding: 8px 0 6px;
       }
       .brand { font-size: 16px; }
-      .brand svg { width: 30px; height: 30px; }
+      .brand img { width: 38px; height: 38px; }
       .header-actions { margin-left: auto; gap: 4px; }
       .header-nav {
         order: 3;
         width: calc(100% + 36px);
         margin: 0 -18px;
-        padding: 2px 18px 4px;
+        padding: 4px 12px 6px;
         border-top: 1px solid var(--border);
-        gap: 2px;
+        gap: 4px;
+        justify-content: center;
       }
       .nav-btn { padding: 6px 10px; font-size: 13px; }
       .nav-btn.active::after { bottom: -4px; left: 10px; right: 10px; }
+      .detail-main, .detail-head, .info-card, .code-box { max-width: 100%; }
+      .code-box pre { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .capsule-group { max-width: 100%; flex-wrap: wrap; }
+      .capsule-vals { flex-wrap: wrap; }
       .home-hero { padding: 40px 0 34px; }
       .home-section { padding: 34px 0; }
       .card-grid-2, .card-grid-3, .card-grid-4 { grid-template-columns: 1fr; }
@@ -1659,7 +1677,7 @@
   <header class="site-header">
     <div class="container header-inner">
       <button class="brand" id="brandHomeBtn" type="button" title="dev.राम Home">
-        <img src="raam-logo.png" alt="RAAM" width="44" height="44" style="display:block;object-fit:contain;border-radius:4px;" />
+        <img src="raam-logo.png" alt="RAAM" width="44" height="44" />
         <span class="brand-wordmark">dev<span class="brand-dot">.</span>राम</span>
       </button>
 
