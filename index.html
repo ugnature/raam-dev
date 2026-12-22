@@ -1,36 +1,297 @@
-  <!-- Under Development Blur Overlay -->
-  <div class="dev-overlay" id="devOverlay" role="dialog" aria-modal="true" aria-labelledby="devOverlayTitle">
-    <div class="dev-card">
-      <div class="dev-pill">Development Preview</div>
-      <h2 class="dev-title" id="devOverlayTitle">UNDER DEVELOPMENT</h2>
-      <p class="dev-hindi">काम चल रहा है · प्रगति पर है</p>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>dev.raam — Raam Package Registry</title>
+  <link rel="icon" type="image/png" href="raam-logo.png" />
+  <meta name="description" content="Official package registry and native library catalog for the Raam programming language." />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-soft: #f5f5f7;
+      --bg-subtle: #fafafa;
+      --surface: #ffffff;
+      --header-bg: rgba(255, 255, 255, 0.9);
+      --border: #eaecef;
+      --border-strong: #d5d9e0;
+      --text: #111827;
+      --text-2: #4b5563;
+      --text-3: #6b7280;
+      --accent: #c2410c;
+      --accent-soft: #fff7ed;
+      --accent-border: #fed7aa;
+      --core: #0f766e;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-pill: 999px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, "Noto Sans Devanagari", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
 
-      <p class="dev-domain">dev.raam-lang.com</p>
-      <p class="dev-sub">Raam Package Registry &amp; Native Ecosystem</p>
+    [data-theme="dark"] {
+      --bg: #0b0b0d;
+      --bg-soft: #151518;
+      --bg-subtle: #111113;
+      --surface: #121215;
+      --header-bg: rgba(11, 11, 13, 0.88);
+      --border: #232329;
+      --border-strong: #35353e;
+      --text: #f4f4f5;
+      --text-2: #a1a1aa;
+      --text-3: #8b8b96;
+      --accent: #fb923c;
+      --accent-soft: rgba(251, 146, 60, 0.12);
+      --accent-border: rgba(251, 146, 60, 0.34);
+    }
 
-      <p class="dev-desc">
-        Phase 9.6.1 – 9.6.9 · Active Engineering in Progress.<br />
-        Core standard libraries, raam-auth, raam-obs, Siya UI, and Hanuman OS
-        modules are currently being integrated and stress-tested.
-      </p>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-sans);
+      color: var(--text);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
 
-      <div class="dev-progress-wrap" aria-label="Progress 78 percent">
-        <div class="dev-progress-track">
-          <div class="dev-progress-fill"></div>
-        </div>
-        <span class="dev-progress-pct">78%</span>
+    /* =========================================================================
+       BACKGROUND PAGE (Heavily frosted & blurred behind the overlay)
+       ========================================================================= */
+    .bg-shell {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      filter: blur(18px);
+      -webkit-filter: blur(18px);
+      transform: scale(1.06);
+      opacity: 0.45;
+      pointer-events: none;
+      user-select: none;
+    }
+    .bg-header {
+      height: 58px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      background: var(--header-bg);
+    }
+    .bg-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 17px;
+      font-weight: 700;
+    }
+    .bg-brand img {
+      width: 38px;
+      height: 38px;
+      object-fit: contain;
+    }
+    .bg-brand span { color: var(--accent); }
+    .bg-nav {
+      display: flex;
+      gap: 20px;
+      font-size: 13.5px;
+      color: var(--text-2);
+    }
+    .bg-hero {
+      padding: 56px 24px 36px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+    .bg-hero-bar {
+      max-width: 560px;
+      height: 48px;
+      margin: 0 auto;
+      border-radius: var(--radius-pill);
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+    }
+    .bg-grid {
+      max-width: 1080px;
+      width: 100%;
+      margin: 36px auto;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .bg-card {
+      height: 128px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+    }
+
+    /* =========================================================================
+       FROSTED UNDER DEVELOPMENT OVERLAY (Locked — no close / peeche ka nahi dikhega)
+       ========================================================================= */
+    .dev-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+    }
+    [data-theme="dark"] .dev-overlay {
+      background: rgba(11, 11, 13, 0.78);
+    }
+
+    .dev-card {
+      width: 100%;
+      max-width: 440px;
+      padding: 40px 32px 34px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--accent-border);
+      border-radius: 20px;
+      box-shadow: 0 24px 64px rgba(17, 24, 39, 0.14);
+    }
+    [data-theme="dark"] .dev-card {
+      background: rgba(18, 18, 21, 0.9);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+    }
+
+    .dev-logo {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      margin: 0 auto 14px;
+      display: block;
+    }
+    [data-theme="dark"] .dev-logo {
+      filter: invert(1) hue-rotate(180deg) brightness(1.15);
+    }
+
+    .dev-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-pill);
+      margin-bottom: 16px;
+    }
+    .dev-title {
+      margin: 0 0 6px;
+      font-size: clamp(23px, 4.2vw, 29px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text);
+    }
+    .dev-hindi {
+      margin: 0 0 18px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-3);
+    }
+    .dev-domain {
+      margin: 0 0 4px;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .dev-sub {
+      margin: 0 0 22px;
+      font-size: 13.5px;
+      color: var(--text-2);
+    }
+
+    .dev-footer {
+      font-size: 12px;
+      color: var(--text-3);
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .dev-footer a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .dev-footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 640px) {
+      .bg-grid { grid-template-columns: 1fr; }
+      .dev-card { padding: 32px 22px 26px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Frosted Background Placeholder -->
+  <div class="bg-shell" aria-hidden="true">
+    <div class="bg-header">
+      <div class="bg-brand">
+        <img src="raam-logo.png" alt="" />
+        dev<span>.</span>राम
       </div>
+      <div class="bg-nav">
+        <span>Home</span>
+        <span>Packages</span>
+        <span>Roadmap</span>
+        <span>Publish</span>
+      </div>
+    </div>
+    <div class="bg-hero">
+      <div class="bg-hero-bar"></div>
+    </div>
+    <div class="bg-grid">
+      <div class="bg-card"></div>
+      <div class="bg-card"></div>
+      <div class="bg-card"></div>
+      <div class="bg-card"></div>
+      <div class="bg-card"></div>
+      <div class="bg-card"></div>
+    </div>
+  </div>
 
-      <div class="dev-badge-soft">Coming Soon · Preview Only</div>
-
-      <div class="dev-actions">
-        <button class="dev-btn-main" id="devRoadmapBtn" type="button">
-          Explore Roadmap
-          <small>View Progress</small>
-        </button>
-        <button class="dev-btn-ghost" id="devDismissBtn" type="button">
-          Continue to preview registry
-        </button>
+  <!-- Centered Frosted Under Development Card -->
+  <div class="dev-overlay" role="dialog" aria-modal="true" aria-labelledby="devTitle">
+    <div class="dev-card">
+      <img class="dev-logo" src="raam-logo.png" alt="RAAM" />
+      <div class="dev-pill">Coming Soon</div>
+      <h1 class="dev-title" id="devTitle">UNDER DEVELOPMENT</h1>
+      <p class="dev-hindi">काम चल रहा है · प्रगति पर है</p>
+      <p class="dev-domain">dev.raam-lang.com</p>
+      <p class="dev-sub">Raam Package Registry</p>
+      <div class="dev-footer">
+        <a href="https://www.raam-lang.com" target="_blank" rel="noopener noreferrer">raam-lang.com</a> · Crafted in India
       </div>
     </div>
   </div>
+
+  <script>
+    (function () {
+      try {
+        var mq = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)");
+        function apply() {
+          document.documentElement.setAttribute("data-theme", mq && mq.matches ? "dark" : "light");
+        }
+        apply();
+        if (mq && mq.addEventListener) mq.addEventListener("change", apply);
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>
